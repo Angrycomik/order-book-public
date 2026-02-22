@@ -1,0 +1,23 @@
+# Java / Maven
+**/target/
+**/.mvn/
+**/mvnw
+**/mvnw.cmd
+**/*.jar
+**/help.md
+# Node.js / Next.js
+**/node_modules/
+**/.next/
+**/out/
+**/build/
+.next-env.d.ts
+
+# IDE
+**/.idea/
+**/.vscode/
+**/*.iml
+**/atlassian-ide-plugin.xml
+
+# OS
+.DS_Store
+Thumbs.db
