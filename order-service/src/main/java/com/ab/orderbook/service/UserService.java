@@ -28,7 +28,7 @@ public class UserService implements UserDetailsService {
         OrderBookUser orderBookUser = userRepository.findByUsername(cleanUsername)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
 
-        return new AppUser();
+        return new CustomUserDetails(orderBookUser);
     }
 
     public void register(String username, String password) {
@@ -42,5 +42,10 @@ public class UserService implements UserDetailsService {
         user.setUsername(username);
         user.setPasswordHash(passwordEncoder.encode(password));
         userRepository.save(user);
+    }
+
+    public OrderBookUser findByUsername(String username) {
+        return userRepository.findByUsername(username)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
     }
 }
