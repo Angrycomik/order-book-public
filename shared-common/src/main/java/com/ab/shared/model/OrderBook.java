@@ -5,16 +5,16 @@ import com.ab.shared.model.enums.OrderType;
 import java.util.List;
 
 public class OrderBook {
-    List<Order> orders;
+    List<OrderRecord> orderRecords;
 
-    public void add(Order order) {
-        orders.add(order);
+    public void add(OrderRecord orderRecord) {
+        orderRecords.add(orderRecord);
     }
 
-    public double getBestBuyPrice(Order order) {
-        return orders.stream()
-                .filter(o -> o.getOrderType() == OrderType.BUY)
-                .mapToDouble(Order::getPrice)
+    public double getBestBuyPrice(OrderRecord orderRecord) {
+        return orderRecords.stream()
+                .filter(o -> o.orderType() == OrderType.BUY)
+                .mapToDouble(OrderRecord::price)
                 .max()
                 .getAsDouble();
     }

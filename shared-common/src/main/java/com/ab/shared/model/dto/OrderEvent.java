@@ -1,9 +1,9 @@
 package com.ab.shared.model.dto;
 
+import com.ab.shared.model.OrderRecord;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.springframework.core.annotation.Order;
 
 @Data
 @AllArgsConstructor
@@ -11,5 +11,5 @@ import org.springframework.core.annotation.Order;
 public class OrderEvent {
     private String message;
     private String orderStatus;
-    private Order order;
+    private OrderRecord order;
 }
