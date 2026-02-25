@@ -1,12 +1,16 @@
 pipeline {
     agent any
-    tools {
-        maven 'maven'
-    }
+    tools { maven 'maven' }
     stages {
         stage('Checkout') {
             steps {
                 checkout scm
+            }
+        }
+        stage('Prepare Infrastructure') {
+            steps {
+                sh 'docker compose up -d postgres kafka'
+                sh 'sleep 10'
             }
         }
         stage('Build & Test') {
@@ -14,10 +18,9 @@ pipeline {
                 sh 'mvn clean package'
             }
         }
-        stage('Docker Deploy') {
+        stage('Deploy') {
             steps {
-                echo 'Deploying via Docker Compose...'
-                sh 'docker-compose up --build -d'
+                sh 'docker compose up --build -d order-service trading-engine'
             }
         }
     }
