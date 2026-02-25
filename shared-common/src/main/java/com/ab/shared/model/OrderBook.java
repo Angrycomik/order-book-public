@@ -2,15 +2,17 @@ package com.ab.shared.model;
 
 import com.ab.shared.model.enums.OrderType;
 
-import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 public class OrderBook {
-    List<OrderRecord> orders;
+    private final List<OrderRecord> orders = new ArrayList<>();
 
     public void add(OrderRecord incoming) {
         orders.add(incoming);
+    }
+
+    public List<OrderRecord> getOrders() {
+        return orders;
     }
 
     public double getBestBuyPrice() {
