@@ -9,7 +9,7 @@ services:
       - POSTGRES_HOST_AUTH_METHOD=trust
 
   kafka:
-    image: bitnami/kafka:latest
+    image: bitnami/kafka:3.9
     container_name: kafka
     network_mode: host
     environment:
