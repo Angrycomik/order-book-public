@@ -10,7 +10,7 @@ pipeline {
         stage('Prepare Infrastructure') {
             steps {
                 sh 'docker compose up -d postgres kafka'
-                sh 'sleep 10'
+                sh 'sleep 15'
             }
         }
         stage('Build & Test') {
