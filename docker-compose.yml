@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: postgres
+    network_mode: host
+    environment:
+      - POSTGRES_HOST_AUTH_METHOD=trust
+
+  kafka:
+    image: bitnami/kafka:latest
+    container_name: kafka
+    network_mode: host
+    environment:
+      - KAFKA_ENABLE_KRAFT=yes
+      - KAFKA_CFG_PROCESS_ROLES=broker,controller
+      - KAFKA_CFG_CONTROLLER_LISTENER_NAMES=CONTROLLER
+      - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093
+      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://localhost:9092
+
+  order-service:
+    build: ./order-service
+    container_name: order-service
+    network_mode: host
+    depends_on: [postgres, kafka]
+
+  trading-engine:
+    build: ./trading-engine
+    container_name: trading-engine
+    network_mode: host
+    depends_on: [postgres, kafka]
