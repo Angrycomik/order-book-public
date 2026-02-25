@@ -16,6 +16,7 @@
     <modules>
         <module>shared-common</module>
         <module>order-service</module>
+        <module>trading-engine</module>
     </modules>
 
     <properties>

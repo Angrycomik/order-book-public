@@ -5,13 +5,18 @@ services:
     image: postgres:17-alpine
     container_name: postgres
     network_mode: host
+#    ports:
+#      - "5432:5432" #for windows
     environment:
       - POSTGRES_HOST_AUTH_METHOD=trust
+      - POSTGRES_DB=orderbook
 
   kafka:
     image: apache/kafka:latest
     container_name: kafka
     network_mode: host
+#    ports:
+#      - "9092:9092" #for windows
     environment:
       - KAFKA_NODE_ID=1
       - KAFKA_PROCESS_ROLES=broker,controller
