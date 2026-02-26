@@ -3,7 +3,10 @@ package com.ab.tradingengine.service;
 import com.ab.shared.model.OrderBook;
 import com.ab.shared.model.OrderRecord;
 import com.ab.shared.model.enums.OrderType;
+import com.ab.tradingengine.kafka.OrderConsumer;
 import com.ab.tradingengine.model.Exchange;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -14,6 +17,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public class SORTService {
     private final Map<String, OrderBook> internalOrderBooks = new ConcurrentHashMap<>();
     private final List<Exchange> exchanges;
+    private final Logger LOGGER = LoggerFactory.getLogger(SORTService.class);
+
 
     public SORTService(List<Exchange> exchanges) {
         this.exchanges = exchanges;
@@ -23,14 +28,20 @@ public class SORTService {
         String instrument = order.instrument();
         OrderBook internal = internalOrderBooks.computeIfAbsent(instrument, k -> new OrderBook());
 
-        double internalPrice = getBestPrice(order.orderType(), internal);
+        double bestInternalPrice = getBestPrice(order.orderType(), internal);
         BestPriceResult bestExternalPrice = findBestExternalPrice(instrument, order.orderType());
 
-        if (shouldUseInternal(order.orderType(), internalPrice, bestExternalPrice.price())) {
+        LOGGER.info("Best price for instrument {} internal: {} external: {}", instrument, bestInternalPrice, bestExternalPrice);
+
+        if (shouldUseInternal(order.orderType(), bestInternalPrice, bestExternalPrice.price())) {
+            LOGGER.info("Using internal exchange");
             order = internal.execute(order);
         } else if (bestExternalPrice.exchange() != null && isGoodPrice(order.orderType(), order.price(), bestExternalPrice.price())) {
+            LOGGER.info("Using external exchange: {}", bestExternalPrice.exchange().getName());
             order = bestExternalPrice.exchange().getOrderBook(instrument).execute(order);
         }
+
+        LOGGER.info("Trading cycle is finished. Order details: {}", order);
 
         if (order.quantity() > 0) {
             internal.add(order);
