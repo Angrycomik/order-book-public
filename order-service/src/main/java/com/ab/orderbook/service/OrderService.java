@@ -7,6 +7,7 @@ import com.ab.orderbook.model.dto.request.OrderRequestDto;
 import com.ab.orderbook.repository.OrderRepository;
 import com.ab.shared.model.OrderRecord;
 import com.ab.shared.model.dto.OrderEvent;
+import com.ab.shared.model.enums.OrderStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,6 +34,7 @@ public class OrderService {
                 .price(orderRequest.price())
                 .quantity(orderRequest.quantity())
                 .orderType(orderRequest.orderType())
+                .orderStatus(OrderStatus.PENDING)
                 .build();
 
         orderRepository.save(order);
@@ -48,7 +50,7 @@ public class OrderService {
 
         OrderEvent orderEvent = new OrderEvent();
         orderEvent.setMessage("New order placed");
-        orderEvent.setOrderStatus("PENDING");
+        orderEvent.setOrderStatus(OrderStatus.PENDING);
         orderEvent.setOrder(orderRecord);
 
         orderProducer.sendMessage(orderEvent);

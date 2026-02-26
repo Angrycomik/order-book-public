@@ -1,6 +1,7 @@
 package com.ab.shared.model.dto;
 
 import com.ab.shared.model.OrderRecord;
+import com.ab.shared.model.enums.OrderStatus;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -10,6 +11,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class OrderEvent {
     private String message;
-    private String orderStatus;
+    private OrderStatus orderStatus;
     private OrderRecord order;
 }

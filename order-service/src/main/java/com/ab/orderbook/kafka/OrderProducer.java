@@ -4,7 +4,6 @@ import com.ab.shared.model.dto.OrderEvent;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.KafkaHeaders;
 import org.springframework.messaging.Message;
@@ -13,11 +12,13 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class OrderProducer {
-    @Autowired
-    private NewTopic topic;
+    private final NewTopic topic;
+    private final KafkaTemplate<String, OrderEvent> kafkaTemplate;
 
-    @Autowired
-    private KafkaTemplate<String, OrderEvent> kafkaTemplate;
+    OrderProducer(NewTopic topic, KafkaTemplate<String, OrderEvent> kafkaTemplate) {
+        this.topic = topic;
+        this.kafkaTemplate = kafkaTemplate;
+    }
 
     private static final Logger LOGGER = LoggerFactory.getLogger(OrderProducer.class);
 
