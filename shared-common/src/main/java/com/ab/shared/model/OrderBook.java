@@ -5,7 +5,7 @@ import com.ab.shared.model.enums.OrderType;
 import java.util.*;
 
 public class OrderBook {
-    private final List<OrderRecord> orders = new ArrayList<>();
+    private final List<OrderRecord> orders = Collections.synchronizedList(new ArrayList<>());
 
     public void add(OrderRecord incoming) {
         orders.add(incoming);

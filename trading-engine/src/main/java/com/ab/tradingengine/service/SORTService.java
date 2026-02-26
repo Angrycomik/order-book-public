@@ -8,11 +8,16 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class SORTService {
-    private Map<String, OrderBook> internalOrderBooks;
-    private List<Exchange> exchanges;
+    private final Map<String, OrderBook> internalOrderBooks = new ConcurrentHashMap<>();
+    private final List<Exchange> exchanges;
+
+    public SORTService(List<Exchange> exchanges) {
+        this.exchanges = exchanges;
+    }
 
     public void executeTrade(OrderRecord order) {
         String instrument = order.instrument();
