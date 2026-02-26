@@ -3,7 +3,6 @@ package com.ab.tradingengine.service;
 import com.ab.shared.model.OrderBook;
 import com.ab.shared.model.OrderRecord;
 import com.ab.shared.model.enums.OrderType;
-import com.ab.tradingengine.kafka.OrderConsumer;
 import com.ab.tradingengine.model.Exchange;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,7 +23,7 @@ public class SORTService {
         this.exchanges = exchanges;
     }
 
-    public void executeTrade(OrderRecord order) {
+    public OrderRecord executeTrade(OrderRecord order) {
         String instrument = order.instrument();
         OrderBook internal = internalOrderBooks.computeIfAbsent(instrument, k -> new OrderBook());
 
@@ -46,6 +45,8 @@ public class SORTService {
         if (order.quantity() > 0) {
             internal.add(order);
         }
+
+        return  order;
     }
 
     private BestPriceResult findBestExternalPrice(String instrument, OrderType side) {
