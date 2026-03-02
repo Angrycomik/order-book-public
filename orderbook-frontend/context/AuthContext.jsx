@@ -28,7 +28,7 @@ export function AuthProvider({ children }) {
   const login = async (username, password) => {
     const data = await authApi.login(username, password);
     setUser(data);
-    router.push("/accounts");
+    router.push("/dashboard");
   };
 
   const logout = async () => {

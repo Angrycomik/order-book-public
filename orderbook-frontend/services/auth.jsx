@@ -1,4 +1,4 @@
-const API_AUTH_URL = "http://localhost:8080/api/auth";
+const API_AUTH_URL = "http://localhost:8081/api/auth";
 
 export const authApi = {
   register: async (username, password) => {
