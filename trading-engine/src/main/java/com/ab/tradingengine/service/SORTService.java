@@ -2,21 +2,26 @@ package com.ab.tradingengine.service;
 
 import com.ab.shared.model.OrderBook;
 import com.ab.shared.model.OrderRecord;
+import com.ab.shared.model.dto.OrderBookDto;
+import com.ab.shared.model.dto.OrderRowDto;
 import com.ab.shared.model.enums.OrderType;
 import com.ab.tradingengine.model.Exchange;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class SORTService {
+    private final Logger LOGGER = LoggerFactory.getLogger(SORTService.class);
+
+    private final double NO_BID_PRICE = 0;
+    private final double NO_ASK_PRICE = Double.MAX_VALUE;
+
     private final Map<String, OrderBook> internalOrderBooks = new ConcurrentHashMap<>();
     private final List<Exchange> exchanges;
-    private final Logger LOGGER = LoggerFactory.getLogger(SORTService.class);
 
 
     public SORTService(List<Exchange> exchanges) {
@@ -51,7 +56,7 @@ public class SORTService {
 
     private BestPriceResult findBestExternalPrice(String instrument, OrderType side) {
         Exchange bestExchange = null;
-        double bestExternalPrice = side == OrderType.BUY ? Double.MAX_VALUE : 0;
+        double bestExternalPrice = side == OrderType.BUY ? NO_ASK_PRICE : NO_BID_PRICE;
 
         for (Exchange exchange : exchanges) {
             OrderBook book = exchange.getOrderBook(instrument);
@@ -74,12 +79,14 @@ public class SORTService {
 
     private boolean shouldUseInternal(OrderType side, double internalPrice, double externalPrice) {
         if (side == OrderType.BUY) {
-            if (internalPrice == Double.MAX_VALUE){
+            if (internalPrice == NO_ASK_PRICE) {
                 return false;
             }
             return internalPrice <= externalPrice;
         } else {
-            if (internalPrice == 0) return false;
+            if (internalPrice == NO_BID_PRICE) {
+                return false;
+            }
             return internalPrice >= externalPrice;
         }
     }
@@ -93,4 +100,43 @@ public class SORTService {
     }
 
     private record BestPriceResult(Exchange exchange, double price) {}
+
+    public OrderBookDto buildOrderBookView(String instrument) {
+        OrderBook orderBook = internalOrderBooks.get(instrument);
+
+        OrderBookDto orderBookView = new OrderBookDto();
+        orderBookView.setInstrument(instrument);
+        orderBookView.setTimestamp(System.currentTimeMillis());
+
+        if (orderBook == null) {
+            orderBookView.setBids(List.of());
+            orderBookView.setAsks(List.of());
+            return orderBookView;
+        }
+
+        List<OrderRowDto> bids = aggregateOrders(orderBook, OrderType.BUY, true);
+        List<OrderRowDto> asks = aggregateOrders(orderBook, OrderType.SELL, false);
+
+        orderBookView.setBids(bids);
+        orderBookView.setAsks(asks);
+
+        return orderBookView;
+    }
+
+    public List<OrderRowDto> aggregateOrders(OrderBook orderBook, OrderType side, boolean desc) {
+        Map<Double, Integer> ordersByPrice = new HashMap<>();
+
+        for (OrderRecord order : orderBook.getOrders()) {
+            if (order.orderType() == side) {
+                ordersByPrice.merge(order.price(), order.quantity(), Integer::sum);
+            }
+        }
+
+        return ordersByPrice.entrySet().stream()
+                .map(e -> new OrderRowDto(e.getKey(), e.getValue()))
+                .sorted(desc
+                        ? Comparator.comparingDouble(OrderRowDto::price).reversed()
+                        : Comparator.comparingDouble(OrderRowDto::price))
+                .toList();
+    }
 }
