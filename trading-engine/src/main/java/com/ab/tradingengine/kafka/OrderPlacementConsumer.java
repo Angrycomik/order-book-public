@@ -1,6 +1,7 @@
 package com.ab.tradingengine.kafka;
 
 import com.ab.shared.model.OrderRecord;
+import com.ab.shared.model.dto.OrderBookDto;
 import com.ab.shared.model.dto.OrderEvent;
 import com.ab.shared.model.enums.OrderStatus;
 import com.ab.tradingengine.service.SORTService;
@@ -10,20 +11,22 @@ import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
 
 @Service
-public class OrderConsumer {
+public class OrderPlacementConsumer {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(OrderPlacementConsumer.class);
     private final SORTService sortService;
-    private final OrderResultProducer orderResultProducer;
-    private final Logger LOGGER = LoggerFactory.getLogger(OrderConsumer.class);
+    private final TradeReportProducer tradeReportProducer;
+    private final OrderBookStateProducer orderBookStateProducer;
 
-    OrderConsumer(SORTService sortService, OrderResultProducer orderResultProducer) {
+    public OrderPlacementConsumer(SORTService sortService, TradeReportProducer tradeReportProducer, OrderBookStateProducer orderBookStateProducer) {
         this.sortService = sortService;
-        this.orderResultProducer = orderResultProducer;
+        this.tradeReportProducer = tradeReportProducer;
+        this.orderBookStateProducer = orderBookStateProducer;
     }
 
     @KafkaListener(topics = {"${spring.kafka.topic.name}"}, groupId = "stock")
     public void consume(OrderEvent orderEvent){
-        LOGGER.info(String.format("Order Event received in Trading Engine => %s", orderEvent.toString()));
+        LOGGER.info("Order Event received => {}", orderEvent);
 
         OrderRecord initialOrder = orderEvent.getOrder();
         OrderRecord processedOrder = sortService.executeTrade(initialOrder);
@@ -39,6 +42,9 @@ public class OrderConsumer {
             orderEvent.setMessage("Added to order book");
         }
 
-        orderResultProducer.sendResult(orderEvent);
+        tradeReportProducer.sendResult(orderEvent);
+
+        OrderBookDto orderBookView = sortService.buildOrderBookView(initialOrder.instrument());
+        orderBookStateProducer.send(orderBookView);
     }
 }

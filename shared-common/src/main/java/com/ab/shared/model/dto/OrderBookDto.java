@@ -1,7 +1,18 @@
 package com.ab.shared.model.dto;
 
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.util.List;
 
-
-public record OrderBookDto (String instrument, List<OrderRowDto> bids,  List<OrderRowDto> asks, long timestamp) {
+@Getter @Setter
+@NoArgsConstructor
+@AllArgsConstructor
+public class OrderBookDto {
+    private String instrument;
+    private List<OrderRowDto> bids;
+    private List<OrderRowDto> asks;
+    private long timestamp;
 }

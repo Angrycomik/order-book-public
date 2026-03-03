@@ -8,11 +8,22 @@ import org.springframework.kafka.config.TopicBuilder;
 
 @Configuration
 public class KafkaConfig {
+
     @Value("${spring.kafka.topic.results:order_results}")
-    private String topicName;
+    private String resultsTopic;
+
+    @Value("${spring.kafka.topic.orderbook:orderbook_updates}")
+    private String updatesTopic;
 
     @Bean
-    public NewTopic topic(){
-        return TopicBuilder.name(topicName).build();
+    public NewTopic resultsTopic(){
+        return TopicBuilder.name(resultsTopic).build();
     }
+
+    @Bean
+    public NewTopic updatesTopic(){
+        return TopicBuilder.name(updatesTopic).build();
+    }
+
+
 }

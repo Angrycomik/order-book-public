@@ -11,19 +11,20 @@ import org.springframework.messaging.support.MessageBuilder;
 import org.springframework.stereotype.Service;
 
 @Service
-public class OrderProducer {
+public class OrderPlacementProducer {
     private final NewTopic topic;
     private final KafkaTemplate<String, OrderEvent> kafkaTemplate;
+    private final Logger LOGGER = LoggerFactory.getLogger(OrderPlacementProducer.class);
 
-    OrderProducer(NewTopic topic, KafkaTemplate<String, OrderEvent> kafkaTemplate) {
+
+    public OrderPlacementProducer(NewTopic topic, KafkaTemplate<String, OrderEvent> kafkaTemplate) {
         this.topic = topic;
         this.kafkaTemplate = kafkaTemplate;
     }
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(OrderProducer.class);
 
-    public void sendMessage(OrderEvent orderEvent){
-        LOGGER.info(String.format("Order Event sent => %s", orderEvent.toString()));
+    public void send(OrderEvent orderEvent){
+        LOGGER.info("Order Event sent => {}", orderEvent);
 
         Message<OrderEvent> message = MessageBuilder
                 .withPayload(orderEvent)

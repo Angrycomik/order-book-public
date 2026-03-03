@@ -2,6 +2,7 @@ package com.ab.tradingengine.kafka;
 
 import com.ab.shared.model.dto.OrderEvent;
 import org.apache.kafka.clients.admin.NewTopic;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
@@ -11,24 +12,24 @@ import org.springframework.messaging.support.MessageBuilder;
 import org.springframework.stereotype.Service;
 
 @Service
-public class OrderResultProducer {
-    private static final Logger LOGGER = LoggerFactory.getLogger(OrderResultProducer.class);
+public class TradeReportProducer {
+    private static final Logger LOGGER = LoggerFactory.getLogger(TradeReportProducer.class);
 
-    private final NewTopic topic;
+    private final NewTopic resultsTopic;
     private final KafkaTemplate<String, OrderEvent> kafkaTemplate;
 
-
-    public OrderResultProducer(NewTopic topic, KafkaTemplate<String, OrderEvent> kafkaTemplate) {
-        this.topic = topic;
+    public TradeReportProducer(@Qualifier("resultsTopic") NewTopic resultsTopic,
+                               KafkaTemplate<String, OrderEvent> kafkaTemplate) {
+        this.resultsTopic = resultsTopic;
         this.kafkaTemplate = kafkaTemplate;
     }
 
     public void sendResult(OrderEvent orderEvent) {
-        LOGGER.info(String.format("Sending Order Result => %s", orderEvent.toString()));
+        LOGGER.info("Trade Report sent => {}", orderEvent);
 
         Message<OrderEvent> message = MessageBuilder
                 .withPayload(orderEvent)
-                .setHeader(KafkaHeaders.TOPIC, topic.name())
+                .setHeader(KafkaHeaders.TOPIC, resultsTopic.name())
                 .build();
 
         kafkaTemplate.send(message);
