@@ -12,8 +12,11 @@ public class KafkaConfig {
     @Value("${spring.kafka.topic.results:order_results}")
     private String resultsTopic;
 
-    @Value("${spring.kafka.topic.orderbook:orderbook_updates}")
+    @Value("${spring.kafka.topic.orderbook-updates:orderbook_updates}")
     private String updatesTopic;
+
+    @Value("${spring.kafka.topic.trade-history:trade_history}")
+    private String tradeHistoryTopic;
 
     @Bean
     public NewTopic resultsTopic(){
@@ -23,6 +26,11 @@ public class KafkaConfig {
     @Bean
     public NewTopic updatesTopic(){
         return TopicBuilder.name(updatesTopic).build();
+    }
+
+    @Bean
+    public NewTopic tradeHistoryTopic(){
+        return TopicBuilder.name(tradeHistoryTopic).build();
     }
 
 

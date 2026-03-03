@@ -9,10 +9,18 @@ import org.springframework.kafka.config.TopicBuilder;
 @Configuration
 public class KafkaConfig {
     @Value("${spring.kafka.topic.name}")
-    private String topicName;
+    private String orderTopic;
+
+    @Value("${app.kafka.topic.trade-history:trade_history}")
+    private String tradeHistoryTopic;
 
     @Bean
-    public NewTopic topic(){
-        return TopicBuilder.name(topicName).build();
+    public NewTopic orderTopic(){
+        return TopicBuilder.name(orderTopic).build();
+    }
+
+    @Bean
+    public NewTopic tradeHistoryTopic(){
+        return TopicBuilder.name(tradeHistoryTopic).build();
     }
 }
