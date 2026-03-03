@@ -2,9 +2,11 @@ package com.ab.tradingengine.service;
 
 import com.ab.shared.model.OrderBook;
 import com.ab.shared.model.OrderRecord;
+import com.ab.shared.model.TradeExecutionResult;
 import com.ab.shared.model.dto.OrderBookDto;
 import com.ab.shared.model.dto.OrderRowDto;
 import com.ab.shared.model.enums.OrderType;
+import com.ab.tradingengine.kafka.TradeHistoryResultProducer;
 import com.ab.tradingengine.model.Exchange;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,6 +19,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public class SORTService {
     private final Logger LOGGER = LoggerFactory.getLogger(SORTService.class);
 
+    private final TradeHistoryResultProducer tradeHistoryResultProducer;
+
     private final double NO_BID_PRICE = 0;
     private final double NO_ASK_PRICE = Double.MAX_VALUE;
 
@@ -24,8 +28,9 @@ public class SORTService {
     private final List<Exchange> exchanges;
 
 
-    public SORTService(List<Exchange> exchanges) {
+    public SORTService(List<Exchange> exchanges, TradeHistoryResultProducer tradeHistoryResultProducer) {
         this.exchanges = exchanges;
+        this.tradeHistoryResultProducer = tradeHistoryResultProducer;
     }
 
     public OrderRecord executeTrade(OrderRecord order) {
@@ -36,14 +41,18 @@ public class SORTService {
         BestPriceResult bestExternalPrice = findBestExternalPrice(instrument, order.orderType());
 
         LOGGER.info("Best price for instrument {} internal: {} external: {}", instrument, bestInternalPrice, bestExternalPrice);
+        TradeExecutionResult result = new TradeExecutionResult(order, List.of());
 
         if (shouldUseInternal(order.orderType(), bestInternalPrice, bestExternalPrice.price())) {
             LOGGER.info("Using internal exchange");
-            order = internal.execute(order);
+            result = internal.execute(order);
         } else if (bestExternalPrice.exchange() != null && isGoodPrice(order.orderType(), order.price(), bestExternalPrice.price())) {
             LOGGER.info("Using external exchange: {}", bestExternalPrice.exchange().getName());
-            order = bestExternalPrice.exchange().getOrderBook(instrument).execute(order);
+            result = bestExternalPrice.exchange().getOrderBook(instrument).execute(order);
         }
+
+        result.trades().forEach(tradeHistoryResultProducer::send);
+        order = result.remainingOrder();
 
         LOGGER.info("Trading cycle is finished. Order details: {}", order);
 

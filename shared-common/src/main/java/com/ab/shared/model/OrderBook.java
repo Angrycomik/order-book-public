@@ -62,7 +62,9 @@ public class OrderBook {
         return existing.price() <= incoming.price();
     }
 
-    public OrderRecord execute(OrderRecord incoming) {
+    public TradeExecutionResult execute(OrderRecord incoming) {
+        List<TradeRecord> trades = new ArrayList<>();
+
         while (incoming.quantity() > 0) {
             Optional<OrderRecord> matchOpt;
 
@@ -80,6 +82,16 @@ public class OrderBook {
             OrderRecord match = matchOpt.get();
             int tradedAmount = Math.min(incoming.quantity(), match.quantity());
 
+            trades.add(new TradeRecord(
+                    incoming.instrument(),
+                    match.price(),
+                    tradedAmount,
+                    incoming.userId(), incoming.orderId(),
+                    match.userId(), match.orderId(),
+                    incoming.orderType(),
+                    System.currentTimeMillis()
+            ));
+
             orders.remove(match);
             // if the order is fully filled - keep the rest
             if (match.quantity() > tradedAmount) {
@@ -92,6 +104,6 @@ public class OrderBook {
             incoming = new OrderRecord(incoming.orderId(), incoming.userId(), incoming.instrument(), incoming.price(),
                     incoming.quantity() - tradedAmount, incoming.orderType());
         }
-        return incoming;
+        return new TradeExecutionResult(incoming, trades);
     }
 }
