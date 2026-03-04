@@ -26,7 +26,7 @@ export default function LoginPage() {
         className="p-8 bg-white shadow-xl rounded-lg w-96 border border-gray-200"
       >
         <h2 className="text-2xl font-bold mb-6 text-center text-gray-800">
-          Login to AB Bank
+          Login to AB Trading
         </h2>
 
         {error && (
