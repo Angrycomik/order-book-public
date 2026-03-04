@@ -61,7 +61,9 @@ public class SecurityConfig {
 
         return request -> {
             String uri = request.getRequestURI();
-            if (uri.contains("/api/auth/login") || uri.contains("/api/auth/register")) {
+            if (uri.contains("/api/auth/login") ||
+                    uri.contains("/api/auth/register") ||
+                    uri.contains("/api/auth/logout")) {
                 return null;
             }
 
