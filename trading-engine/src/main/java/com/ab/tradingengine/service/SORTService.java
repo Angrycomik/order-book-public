@@ -13,7 +13,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class SORTService {
@@ -24,13 +23,17 @@ public class SORTService {
     private final double NO_BID_PRICE = 0;
     private final double NO_ASK_PRICE = Double.MAX_VALUE;
 
-    private final Map<String, OrderBook> internalOrderBooks = new ConcurrentHashMap<>();
+    private final Map<String, OrderBook> internalOrderBooks;
     private final List<Exchange> exchanges;
 
 
-    public SORTService(List<Exchange> exchanges, TradeHistoryResultProducer tradeHistoryResultProducer) {
+    public SORTService(List<Exchange> exchanges,
+                       TradeHistoryResultProducer tradeHistoryResultProducer,
+                       Map<String, OrderBook> internalOrderBooks
+                       ) {
         this.exchanges = exchanges;
         this.tradeHistoryResultProducer = tradeHistoryResultProducer;
+        this.internalOrderBooks = internalOrderBooks;
     }
 
     public OrderRecord executeTrade(OrderRecord order) {
