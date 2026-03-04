@@ -1,10 +1,14 @@
 package com.ab.tradingengine.config;
 
+import com.ab.shared.model.OrderBook;
 import com.ab.shared.model.OrderRecord;
 import com.ab.shared.model.enums.OrderType;
 import com.ab.tradingengine.model.Exchange;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Configuration
 public class ExchangeConfig {
@@ -23,5 +27,10 @@ public class ExchangeConfig {
         exchange.getOrderBook("AAA").add(new OrderRecord(
                 200L, 1L, "AAA", 100, 5, OrderType.SELL));
         return exchange;
+    }
+
+    @Bean
+    public Map<String, OrderBook> internalOrderBooks() {
+        return new ConcurrentHashMap<>();
     }
 }
