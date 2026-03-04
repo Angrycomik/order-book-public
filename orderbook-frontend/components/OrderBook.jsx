@@ -2,8 +2,8 @@
 import OrderRow from "@/components/OrderRow";
 import { useOrderBook } from "../hooks/useOrderBook";
 
-export default function OrderBook({ assetId }) {
-  const { asks, bids, lastPrice } = useOrderBook(assetId);
+export default function OrderBook({ assetId, stompClient }) {
+  const { asks, bids, lastPrice } = useOrderBook(assetId, stompClient);
 
   const realMax = Math.max(...[...asks, ...bids].map((o) => o.quantity || 0));
   const displayMax = Math.max(100, realMax);

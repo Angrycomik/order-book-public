@@ -1,28 +1,48 @@
 "use client";
 import React, { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
 import ItemSidebar from "@/components/ItemSidebar";
 import OrderBook from "@/components/OrderBook";
 import HistoryList from "@/components/HistoryList";
 import TradeForm from "@/components/TradeForm";
-import { authApi } from "@/services/auth";
+import { Client } from "@stomp/stompjs";
+import SockJS from "sockjs-client";
 
 export default function Dashboard() {
+  const router = useRouter();
+  const { user, loading } = useAuth();
   const [selectedItem, setSelectedItem] = useState("AAA");
-  const [user, setUser] = useState(null);
+  const [stompClient, setStompClient] = useState(null);
 
   useEffect(() => {
-    const checkUser = async () => {
-      try {
-        const data = await authApi.me();
-        setUser(data);
-      } catch (err) {
-        await authApi.logout();
-        setUser(null);
-      }
-    };
+    if (!loading && !user) {
+      router.push("/login");
+    }
+  }, [loading, user, router]);
 
-    checkUser();
-  }, []);
+  useEffect(() => {
+    if (!user) return;
+    const socket = new SockJS("http://localhost:8081/ws-orderbook");
+    const client = new Client({
+      webSocketFactory: () => socket,
+      onConnect: () => setStompClient(client),
+    });
+    client.activate();
+    return () => client.deactivate();
+  }, [user]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-zinc-950 flex items-center justify-center">
+        <div className="text-white text-xl animate-pulse">
+          Checking session…
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) return null;
 
   return (
     <main className="min-h-screen bg-zinc-950 p-4 md:p-8 font-sans">
@@ -50,13 +70,13 @@ export default function Dashboard() {
 
           <div className="col-span-6 flex flex-col bg-zinc-900">
             <div className="px-4 py-2">
-              <OrderBook assetId={selectedItem} />
+              <OrderBook assetId={selectedItem} stompClient={stompClient} />
             </div>
             <TradeForm selectedItem={selectedItem} />
           </div>
 
           <div className="col-span-3 border-l border-gray bg-zinc-900">
-            <HistoryList selectedItem={selectedItem} />
+            <HistoryList assetId={selectedItem} stompClient={stompClient} />
           </div>
         </div>
       </div>

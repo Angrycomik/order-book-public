@@ -1,9 +1,7 @@
 import { useState, useEffect } from "react";
 import { orderbookApi } from "../services/api";
-import { Client } from "@stomp/stompjs";
-import SockJS from "sockjs-client";
 
-export function useOrderBook(assetId) {
+export function useOrderBook(assetId, stompClient) {
   const [asks, setAsks] = useState([]);
   const [bids, setBids] = useState([]);
   const [lastPrice, setLastPrice] = useState(0);
@@ -13,38 +11,24 @@ export function useOrderBook(assetId) {
     setBids([]);
     setLastPrice(0);
 
-    let active = true;
-
-    orderbookApi
-      .fetchOrderbook(assetId)
+    orderbookApi.fetchOrderbook(assetId)
       .then((data) => {
-        if (!active) return;
         setAsks(data.asks || []);
         setBids(data.bids || []);
         setLastPrice(data.lastPrice || 0);
       })
       .catch((err) => console.error(err));
 
-    const socket = new SockJS("http://localhost:8081/ws-orderbook");
-    const client = new Client({
-      webSocketFactory: () => socket,
-      onConnect: () => {
-        client.subscribe(`/topic/orderbook/${assetId}`, (message) => {
-          const data = JSON.parse(message.body);
-          if (!active) return;
-          setAsks(data.asks || []);
-          setBids(data.bids || []);
-          setLastPrice(data.lastPrice || 0);
-        });
-      },
-    });
-
-    client.activate();
-    return () => {
-      active = false;
-      client.deactivate();
-    };
-  }, [assetId]);
+    if (stompClient?.connected) {
+      const subscription = stompClient.subscribe(`/topic/orderbook/${assetId}`, (message) => {
+        const data = JSON.parse(message.body);
+        setAsks(data.asks || []);
+        setBids(data.bids || []);
+        setLastPrice(data.lastPrice || 0);
+      });
+      return () => subscription.unsubscribe();
+    }
+  }, [assetId, stompClient]);
 
   return { asks, bids, lastPrice };
 }

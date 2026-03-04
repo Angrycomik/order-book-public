@@ -2,12 +2,26 @@ const API_BASE_URL = "http://localhost:8081/api";
 
 export const orderbookApi = {
   fetchOrderbook: async (assetId) => {
+    const empty = { asks: [], bids: [], lastPrice: 0 };
     const res = await fetch(`${API_BASE_URL}/orders/orderbook/${assetId}`, {
       credentials: "include",
     });
+
+    if (res.status === 204) return empty;
+    if (!res.ok) throw new Error("Failed to load orderbook");
+
+    const text = await res.text();
+    return text ? JSON.parse(text) : empty;
+  },
+
+  fetchTradeHistory: async (assetId) => {
+    const res = await fetch(`${API_BASE_URL}/trades/${assetId}`, {
+      credentials: "include",
+    });
     if (!res.ok) {
-      throw new Error("Failed to load orderbook");
+      throw new Error("Failed to retrieve trade history");
     }
+
     return res.json();
   },
 
