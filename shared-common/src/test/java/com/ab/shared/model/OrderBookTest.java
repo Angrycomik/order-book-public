@@ -22,7 +22,8 @@ class OrderBookTest {
         book.add(new OrderRecord(2L, 2L, "AAA", 11.0, 50, OrderType.SELL));
 
         // New buy request for a price of 11 with quantity 120
-        OrderRecord remaining = book.execute(new OrderRecord(3L, 3L, "AAA", 11.0, 120, OrderType.BUY));
+        OrderRecord incoming = new OrderRecord(3L, 3L, "AAA", 11.0, 120, OrderType.BUY);
+        OrderRecord remaining = book.execute(incoming).remainingOrder();
 
         assertEquals(0, remaining.quantity(), "Incoming request should be fully filled");
         // After trade - only trade with higher price (11) is left
@@ -40,7 +41,8 @@ class OrderBookTest {
         book.add(new OrderRecord(5L, 2L, "AAA", 10.0, 50, OrderType.BUY));
 
         // New buy request for a price of 11 with quantity 120
-        OrderRecord remaining = book.execute(new OrderRecord(6L, 3L, "AAA", 9.0, 120, OrderType.SELL));
+        OrderRecord incoming = new OrderRecord(6L, 3L, "AAA", 9.0, 120, OrderType.SELL);
+        OrderRecord remaining = book.execute(incoming).remainingOrder();
 
         assertEquals(0, remaining.quantity());
         assertEquals(1, book.getOrders().size());
@@ -57,7 +59,7 @@ class OrderBookTest {
 
         // Buy request is expecting price cheaper than the current offer
         OrderRecord incoming = new OrderRecord(8L, 2L, "AAA", 9.0, 50, OrderType.BUY);
-        OrderRecord remaining = book.execute(incoming); // no match - should return the same object since it's not fulfilled
+        OrderRecord remaining = book.execute(incoming).remainingOrder(); // no match - should return the same object since it's not fulfilled
 
         assertEquals(incoming, remaining);
         assertEquals(1, book.getOrders().size());
