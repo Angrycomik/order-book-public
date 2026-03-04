@@ -14,6 +14,11 @@ export default function Dashboard() {
   const { user, loading } = useAuth();
   const [selectedItem, setSelectedItem] = useState("AAA");
   const [stompClient, setStompClient] = useState(null);
+  const [lastPrice, setLastPrice] = useState(0);
+
+  useEffect(() => {
+    setLastPrice(0);
+  }, [selectedItem]);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -70,13 +75,13 @@ export default function Dashboard() {
 
           <div className="col-span-6 flex flex-col bg-zinc-900">
             <div className="px-4 py-2">
-              <OrderBook assetId={selectedItem} stompClient={stompClient} />
+              <OrderBook assetId={selectedItem} stompClient={stompClient} lastPrice={lastPrice} />
             </div>
             <TradeForm selectedItem={selectedItem} />
           </div>
 
           <div className="col-span-3 border-l border-gray bg-zinc-900">
-            <HistoryList assetId={selectedItem} stompClient={stompClient} />
+            <HistoryList assetId={selectedItem} stompClient={stompClient} onPriceUpdate={setLastPrice} />
           </div>
         </div>
       </div>

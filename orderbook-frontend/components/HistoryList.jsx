@@ -1,9 +1,8 @@
 import React from "react";
 import useTradeHistory from "@/hooks/useTradeHistory";
 
-export default function HistoryList({ assetId, stompClient }) {
-  const trades = useTradeHistory(assetId, stompClient);
-
+export default function HistoryList({ assetId, stompClient, onPriceUpdate }) {
+  const trades = useTradeHistory(assetId, stompClient, onPriceUpdate);
 
   return (
     <div className="flex flex-col p-4">

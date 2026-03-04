@@ -2,8 +2,8 @@
 import OrderRow from "@/components/OrderRow";
 import { useOrderBook } from "../hooks/useOrderBook";
 
-export default function OrderBook({ assetId, stompClient }) {
-  const { asks, bids, lastPrice } = useOrderBook(assetId, stompClient);
+export default function OrderBook({ assetId, stompClient, lastPrice }) {
+  const { asks, bids } = useOrderBook(assetId, stompClient);
 
   const realMax = Math.max(...[...asks, ...bids].map((o) => o.quantity || 0));
   const displayMax = Math.max(100, realMax);
@@ -38,7 +38,7 @@ export default function OrderBook({ assetId, stompClient }) {
           Last Price
         </span>
         <span className="text-xl font-bold text-emerald-400 w-full text-center pr-12">
-          {lastPrice.toFixed(2)}
+          {lastPrice ? lastPrice.toFixed(2) : "---"}
         </span>
       </div>
 
