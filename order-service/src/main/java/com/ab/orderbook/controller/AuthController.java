@@ -103,8 +103,17 @@ public class AuthController {
                 .sameSite("Lax")
                 .build();
 
+        ResponseCookie jsessionCookie = ResponseCookie.from("JSESSIONID", "")
+                .httpOnly(true)
+                .secure(false)
+                .path("/")
+                .maxAge(0)
+                .sameSite("Lax")
+                .build();
+
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, jwtCookie.toString())
+                .header(HttpHeaders.SET_COOKIE, jsessionCookie.toString())
                 .build();
     }
 
