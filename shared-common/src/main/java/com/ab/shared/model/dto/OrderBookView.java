@@ -10,7 +10,7 @@ import java.util.List;
 @Getter @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class OrderBookDto {
+public class OrderBookView {
     private String instrument;
     private List<OrderRowDto> bids;
     private List<OrderRowDto> asks;

@@ -2,7 +2,7 @@ package com.ab.orderbook.controller;
 
 import com.ab.orderbook.model.dto.request.OrderRequestDto;
 import com.ab.orderbook.service.OrderService;
-import com.ab.shared.model.dto.OrderBookDto;
+import com.ab.shared.model.dto.OrderBookView;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -25,8 +25,8 @@ public class OrderController {
     }
 
     @GetMapping("/orderbook/{instrument}")
-    public ResponseEntity<OrderBookDto> getOrderBook(@PathVariable String instrument) {
-        OrderBookDto orderBookView = orderService.getOrderBookView(instrument);
+    public ResponseEntity<OrderBookView> getOrderBook(@PathVariable String instrument) {
+        OrderBookView orderBookView = orderService.getOrderBookView(instrument);
         if (orderBookView == null) {
             return ResponseEntity.noContent().build();
         }

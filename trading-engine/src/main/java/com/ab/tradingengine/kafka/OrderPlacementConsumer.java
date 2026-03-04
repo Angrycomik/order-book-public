@@ -1,7 +1,7 @@
 package com.ab.tradingengine.kafka;
 
 import com.ab.shared.model.OrderRecord;
-import com.ab.shared.model.dto.OrderBookDto;
+import com.ab.shared.model.dto.OrderBookView;
 import com.ab.shared.model.dto.OrderEvent;
 import com.ab.shared.model.enums.OrderStatus;
 import com.ab.tradingengine.service.SORTService;
@@ -44,7 +44,7 @@ public class OrderPlacementConsumer {
 
         tradeReportProducer.sendResult(orderEvent);
 
-        OrderBookDto orderBookView = sortService.buildOrderBookView(initialOrder.instrument());
+        OrderBookView orderBookView = sortService.buildOrderBookView(initialOrder.instrument());
         orderBookStateProducer.send(orderBookView);
     }
 }

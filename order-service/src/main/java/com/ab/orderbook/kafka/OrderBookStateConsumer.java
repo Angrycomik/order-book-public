@@ -1,7 +1,7 @@
 package com.ab.orderbook.kafka;
 
 import com.ab.orderbook.service.OrderBookBroadcastService;
-import com.ab.shared.model.dto.OrderBookDto;
+import com.ab.shared.model.dto.OrderBookView;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -18,7 +18,7 @@ public class OrderBookStateConsumer {
     }
 
     @KafkaListener(topics = "${spring.kafka.topic.orderbook:orderbook_updates}", groupId = "orderbook-view-sync")
-    public void consume(OrderBookDto orderBookView) {
+    public void consume(OrderBookView orderBookView) {
         LOGGER.info("Order Book View received => {}", orderBookView);
         broadcastService.broadcast(orderBookView);
     }

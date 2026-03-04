@@ -3,7 +3,7 @@ package com.ab.tradingengine.service;
 import com.ab.shared.model.OrderBook;
 import com.ab.shared.model.OrderRecord;
 import com.ab.shared.model.TradeExecutionResult;
-import com.ab.shared.model.dto.OrderBookDto;
+import com.ab.shared.model.dto.OrderBookView;
 import com.ab.shared.model.dto.OrderRowDto;
 import com.ab.shared.model.enums.OrderType;
 import com.ab.tradingengine.kafka.TradeHistoryResultProducer;
@@ -113,10 +113,10 @@ public class SORTService {
 
     private record BestPriceResult(Exchange exchange, double price) {}
 
-    public OrderBookDto buildOrderBookView(String instrument) {
+    public OrderBookView buildOrderBookView(String instrument) {
         OrderBook orderBook = internalOrderBooks.get(instrument);
 
-        OrderBookDto orderBookView = new OrderBookDto();
+        OrderBookView orderBookView = new OrderBookView();
         orderBookView.setInstrument(instrument);
         orderBookView.setTimestamp(System.currentTimeMillis());
 

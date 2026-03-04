@@ -6,7 +6,7 @@ import com.ab.orderbook.model.OrderBookUser;
 import com.ab.orderbook.model.dto.request.OrderRequestDto;
 import com.ab.orderbook.repository.OrderRepository;
 import com.ab.shared.model.OrderRecord;
-import com.ab.shared.model.dto.OrderBookDto;
+import com.ab.shared.model.dto.OrderBookView;
 import com.ab.shared.model.dto.OrderEvent;
 import com.ab.shared.model.enums.OrderStatus;
 import org.slf4j.Logger;
@@ -68,8 +68,8 @@ public class OrderService {
     }
 
 
-    public OrderBookDto getOrderBookView(String instrument) {
-        OrderBookDto orderBookView = broadcastService.getCache(instrument);
+    public OrderBookView getOrderBookView(String instrument) {
+        OrderBookView orderBookView = broadcastService.getCache(instrument);
 
         if (orderBookView == null) {
             LOGGER.info("No data in cache for {}", instrument);        }

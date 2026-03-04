@@ -2,7 +2,7 @@ package com.ab.tradingengine.cucumber.steps;
 
 import com.ab.shared.model.OrderBook;
 import com.ab.shared.model.OrderRecord;
-import com.ab.shared.model.dto.OrderBookDto;
+import com.ab.shared.model.dto.OrderBookView;
 import com.ab.shared.model.dto.OrderRowDto;
 import com.ab.shared.model.enums.OrderType;
 import com.ab.tradingengine.model.Exchange;
@@ -62,14 +62,14 @@ public class SORTSteps {
 
     @Then("the {string} order book should have {int} sell and {int} buy orders")
     public void checkRemainingAmount(String instrument, int sell, int buy) {
-        OrderBookDto view = sortService.buildOrderBookView(instrument);
+        OrderBookView view = sortService.buildOrderBookView(instrument);
         assertEquals(buy, view.getBids().size());
         assertEquals(sell, view.getAsks().size());
     }
 
     @Then("the grouped order book for {string} should be:")
     public void checkGrouped(String instrument, DataTable table) {
-        OrderBookDto view = sortService.buildOrderBookView(instrument);
+        OrderBookView view = sortService.buildOrderBookView(instrument);
 
         for (Map<String, String> expectedRow : table.asMaps()) {
             double expectedPrice = Double.parseDouble(expectedRow.get("price"));
@@ -98,7 +98,7 @@ public class SORTSteps {
 
     @Then("internal {string} order at {double} should exist in the order book")
     public void verifyInternalOrderExists(String side, double price) {
-        OrderBookDto view = sortService.buildOrderBookView("AAA");
+        OrderBookView view = sortService.buildOrderBookView("AAA");
         List<OrderRowDto> list = side.equals("SELL") ? view.getAsks() : view.getBids();
 
         assertTrue(list.stream().anyMatch(o -> o.price() == price));

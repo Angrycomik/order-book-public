@@ -1,6 +1,6 @@
 package com.ab.tradingengine.kafka;
 
-import com.ab.shared.model.dto.OrderBookDto;
+import com.ab.shared.model.dto.OrderBookView;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,17 +16,17 @@ public class OrderBookStateProducer {
     private final Logger LOGGER = LoggerFactory.getLogger(OrderBookStateProducer.class);
 
     private final NewTopic topic;
-    private final KafkaTemplate<String, OrderBookDto> kafkaTemplate;
+    private final KafkaTemplate<String, OrderBookView> kafkaTemplate;
 
     public OrderBookStateProducer(@Qualifier("updatesTopic") NewTopic topic,
-                                  KafkaTemplate<String, OrderBookDto> kafkaTemplate) {
+                                  KafkaTemplate<String, OrderBookView> kafkaTemplate) {
         this.topic = topic;
         this.kafkaTemplate = kafkaTemplate;
     }
 
-    public void send(OrderBookDto orderBookView) {
+    public void send(OrderBookView orderBookView) {
         LOGGER.info("Order Book View sent => {}", orderBookView);
-        Message<OrderBookDto> message = MessageBuilder
+        Message<OrderBookView> message = MessageBuilder
                 .withPayload(orderBookView)
                 .setHeader(KafkaHeaders.TOPIC, topic.name())
                 .build();

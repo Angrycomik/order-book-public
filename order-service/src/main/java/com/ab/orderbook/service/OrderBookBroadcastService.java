@@ -1,6 +1,6 @@
 package com.ab.orderbook.service;
 
-import com.ab.shared.model.dto.OrderBookDto;
+import com.ab.shared.model.dto.OrderBookView;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -12,7 +12,7 @@ import java.util.concurrent.ConcurrentHashMap;
 @Service
 public class OrderBookBroadcastService {
     private final Logger LOGGER = LoggerFactory.getLogger(OrderBookBroadcastService.class);
-    private final Map<String, OrderBookDto> cache = new ConcurrentHashMap<>();
+    private final Map<String, OrderBookView> cache = new ConcurrentHashMap<>();
 
     private final SimpMessagingTemplate messagingTemplate;
 
@@ -20,7 +20,7 @@ public class OrderBookBroadcastService {
         this.messagingTemplate = messagingTemplate;
     }
 
-    public void broadcast(OrderBookDto orderBookView) {
+    public void broadcast(OrderBookView orderBookView) {
         if (orderBookView == null || orderBookView.getInstrument() == null) {
             LOGGER.info("No view found");
             return;
@@ -33,14 +33,14 @@ public class OrderBookBroadcastService {
         messagingTemplate.convertAndSend(destination, orderBookView);
     }
 
-    public void updateCache(OrderBookDto orderBookView) {
+    public void updateCache(OrderBookView orderBookView) {
         if (orderBookView == null || orderBookView.getInstrument() == null) {
             return;
         }
         cache.put(orderBookView.getInstrument(), orderBookView);
     }
 
-    public OrderBookDto getCache(String instrument) {
+    public OrderBookView getCache(String instrument) {
         return cache.get(instrument);
     }
 }
