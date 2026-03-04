@@ -1,11 +1,9 @@
-"use client";
+import React from "react";
+import useTradeHistory from "@/hooks/useTradeHistory";
 
-export default function HistoryList() {
-  const trades = [
-    { time: "22:20:03", price: "105.50", qty: 2, isUp: true },
-    { time: "22:20:01", price: "104.20", qty: 10, isUp: false },
-    { time: "22:19:58", price: "108.00", qty: 1, isUp: true },
-  ];
+export default function HistoryList({ assetId, stompClient }) {
+  const trades = useTradeHistory(assetId, stompClient);
+
 
   return (
     <div className="flex flex-col p-4">
@@ -16,19 +14,31 @@ export default function HistoryList() {
       </div>
 
       <div className="flex flex-col gap-3">
-        {trades.map((trade, i) => (
-          <div key={i} className="grid grid-cols-3 text-[12px]">
-            <span
-              className={`font-medium ${trade.isUp ? "text-emerald-400" : "text-red-500"}`}
-            >
-              {trade.price}
-            </span>
-            <span className="text-right text-slate-100">{trade.qty}</span>
-            <span className="text-right text-slate-500 font-mono">
-              {trade.time}
-            </span>
-          </div>
-        ))}
+        {trades.map((trade, i) => {
+          const isBuy = trade.takerSide === "BUY";
+          const qty = trade.quantity;
+
+          const date = new Date(trade.timestamp);
+          const time = date.toLocaleTimeString("en-US", {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+          });
+
+          return (
+            <div key={i} className="grid grid-cols-3 text-[12px]">
+              <span
+                className={`font-medium ${isBuy ? "text-emerald-400" : "text-red-500"}`}
+              >
+                {trade.price}
+              </span>
+              <span className="text-right text-slate-100">{qty}</span>
+              <span className="text-right text-slate-500 font-mono">
+                {time}
+              </span>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
