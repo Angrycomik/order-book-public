@@ -16,7 +16,7 @@ pipeline {
                 sh 'sleep 15'
             }
         }
-        stage('Build, Test & Coverage') {
+        stage('Test & Coverage') {
             steps {
                 sh 'mvn clean org.openclover:clover-maven-plugin:setup verify org.openclover:clover-maven-plugin:aggregate org.openclover:clover-maven-plugin:clover -DskipTests=false org.openclover:clover-maven-plugin:check -Dclover.targetPercentage=50%'
             }
@@ -24,6 +24,15 @@ pipeline {
         stage('Cleanup Test Infrastructure') {
             steps {
                 sh 'docker compose down'
+            }
+        }
+        stage("Build Without Clover") {
+            steps {
+                sh 'mkdir -p clover-backup && cp -r target/site/clover/* clover-backup/ || true'
+
+                sh 'mvn clean package -DskipTests'
+
+                sh 'mkdir -p target/site/clover && cp -r clover-backup/* target/site/clover/ || true'
             }
         }
         stage('Build & Push Images') {
@@ -41,7 +50,6 @@ pipeline {
                 }
             }
         }
-
         stage('Deploy to K8s') {
             steps {
                 dir('k8s-manifests') {
