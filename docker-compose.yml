@@ -1,22 +1,10 @@
 version: '3.8'
 
 services:
-  postgres:
-    image: postgres:17-alpine
-    container_name: postgres
-    network_mode: host
-#    ports:
-#      - "5432:5432" #for windows
-    environment:
-      - POSTGRES_HOST_AUTH_METHOD=trust
-      - POSTGRES_DB=orderbook
-
   kafka:
     image: apache/kafka:latest
-    container_name: kafka
+    container_name: kafka-test
     network_mode: host
-#    ports:
-#      - "9092:9092" #for windows
     environment:
       - KAFKA_NODE_ID=1
       - KAFKA_PROCESS_ROLES=broker,controller
@@ -28,15 +16,3 @@ services:
       - KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1
       - KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1
       - KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1
-
-  order-service:
-    build: ./order-service
-    container_name: order-service
-    network_mode: host
-    depends_on: [postgres, kafka]
-
-  trading-engine:
-    build: ./trading-engine
-    container_name: trading-engine
-    network_mode: host
-    depends_on: [postgres, kafka]

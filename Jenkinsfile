@@ -7,17 +7,20 @@ pipeline {
                 checkout scm
             }
         }
-        stage('Prepare Infrastructure') {
+        stage('Prepare Infrastructure for Tests') {
             steps {
-                dir('k8s-manifests') {
-                    sh 'kubectl apply -f postgres-k8s.yaml'
-                    sh 'kubectl apply -f kafka-k8s.yaml'
-                }
+                sh 'docker compose up -d kafka'
+                sh 'sleep 15'
             }
         }
         stage('Build, Test & Coverage') {
             steps {
                 sh 'mvn clean org.openclover:clover-maven-plugin:setup verify org.openclover:clover-maven-plugin:aggregate org.openclover:clover-maven-plugin:clover -DskipTests=false org.openclover:clover-maven-plugin:check -Dclover.targetPercentage=50%'
+            }
+        }
+        stage('Cleanup Test Infrastructure') {
+            steps {
+                sh 'docker compose down'
             }
         }
         stage('Build & Push Images') {
@@ -39,6 +42,8 @@ pipeline {
         stage('Deploy to K8s') {
             steps {
                 dir('k8s-manifests') {
+                    sh 'kubectl apply -f postgres-k8s.yaml'
+                    sh 'kubectl apply -f kafka-k8s.yaml'
                     sh 'kubectl apply -f apps-k8s.yaml'
 
                     sh 'kubectl rollout restart deployment/order-service'
