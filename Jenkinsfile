@@ -13,9 +13,9 @@ pipeline {
                 sh 'sleep 15'
             }
         }
-        stage('Build & Test') {
+        stage('Build, Test & Coverage') {
             steps {
-                sh 'mvn clean package'
+                sh 'mvn clean org.openclover:clover-maven-plugin:setup verify org.openclover:clover-maven-plugin:aggregate org.openclover:clover-maven-plugin:clover -DskipTests=false'
             }
         }
         stage('Deploy') {
@@ -24,4 +24,21 @@ pipeline {
             }
         }
     }
-}
+    post {
+        always {
+            clover(
+                cloverReportDir: 'target/site/clover',
+                cloverReportFileName: 'clover.xml'
+            )
+
+            publishHTML([
+                allowMissing: false,
+                alwaysLinkToLastBuild: true,
+                keepAll: true,
+                reportDir: 'target/site/clover',
+                reportFiles: 'index.html',
+                reportName: 'OpenClover Full Report'
+            ])
+        }
+    }
+
