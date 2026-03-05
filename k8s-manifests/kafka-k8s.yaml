@@ -36,9 +36,18 @@ spec:
           value: "1"
         - name: KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS
           value: "0"
+        - name: KAFKA_HEAP_OPTS
+          value: "-Xms128m -Xmx256m"
         ports:
         - containerPort: 9092
         - containerPort: 9093
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "200m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
 ---
 apiVersion: v1
 kind: Service

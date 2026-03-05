@@ -1,6 +1,9 @@
 pipeline {
     agent any
     tools { maven 'maven' }
+    environment {
+        MAVEN_OPTS = "-Xms256m -Xmx512m"
+    }
     stages {
         stage('Checkout') {
             steps {

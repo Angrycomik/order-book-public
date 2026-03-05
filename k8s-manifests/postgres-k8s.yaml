@@ -22,6 +22,12 @@ spec:
           value: "trust"
         ports:
         - containerPort: 5432
+        resources:
+          requests:
+            memory: "128Mi"
+          limits:
+            memory: "256Mi"
+            cpu: "500m"
 ---
 apiVersion: v1
 kind: Service

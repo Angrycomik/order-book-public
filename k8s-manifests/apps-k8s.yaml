@@ -24,8 +24,17 @@ spec:
           value: "kafka:9092"
         - name: SPRING_KAFKA_CONSUMER_BOOTSTRAP_SERVERS
           value: "kafka:9092"
+        - name: JAVA_TOOL_OPTIONS
+          value: "-Xms64m -Xmx160m -XX:+UseSerialGC -XX:MaxMetaspaceSize=96m"
         ports:
         - containerPort: 8081
+      resources:
+        requests:
+          memory: "160Mi"
+          cpu: "100m"
+        limits:
+          memory: "256Mi"
+          cpu: "500m"
 ---
 apiVersion: v1
 kind: Service
@@ -64,8 +73,17 @@ spec:
           value: "kafka:9092"
         - name: SPRING_KAFKA_CONSUMER_BOOTSTRAP_SERVERS
           value: "kafka:9092"
+        - name: JAVA_TOOL_OPTIONS
+          value: "-Xms64m -Xmx160m -XX:+UseSerialGC -XX:MaxMetaspaceSize=96m"
         ports:
         - containerPort: 8082
+        resources:
+          requests:
+            memory: "160Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "500m"
 ---
 apiVersion: v1
 kind: Service
