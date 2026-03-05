@@ -28,13 +28,13 @@ spec:
           value: "-Xms64m -Xmx160m -XX:+UseSerialGC -XX:MaxMetaspaceSize=96m"
         ports:
         - containerPort: 8081
-      resources:
-        requests:
-          memory: "160Mi"
-          cpu: "100m"
-        limits:
-          memory: "256Mi"
-          cpu: "500m"
+        resources:
+          requests:
+            memory: "160Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "500m"
 ---
 apiVersion: v1
 kind: Service
