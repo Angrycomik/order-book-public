@@ -9,18 +9,41 @@ pipeline {
         }
         stage('Prepare Infrastructure') {
             steps {
-                sh 'docker compose up -d postgres kafka'
-                sh 'sleep 15'
+                dir('k8s-manifests') {
+                    sh 'kubectl apply -f postgres-k8s.yaml'
+                    sh 'kubectl apply -f kafka-k8s.yaml'
+                }
             }
         }
         stage('Build, Test & Coverage') {
             steps {
-                sh 'mvn clean org.openclover:clover-maven-plugin:setup verify org.openclover:clover-maven-plugin:aggregate org.openclover:clover-maven-plugin:clover -DskipTests=false'
+                sh 'mvn clean org.openclover:clover-maven-plugin:setup verify org.openclover:clover-maven-plugin:aggregate org.openclover:clover-maven-plugin:clover -DskipTests=false org.openclover:clover-maven-plugin:check -Dclover.targetPercentage=50%'
             }
         }
-        stage('Deploy') {
+        stage('Build & Push Images') {
             steps {
-                sh 'docker compose up --build -d order-service trading-engine'
+                script {
+                    withCredentials([usernamePassword(credentialsId: 'docker-hub-login', usernameVariable: 'DUSER', passwordVariable: 'DPASS')]) {
+                        sh "echo \$DPASS | docker login -u \$DUSER --password-stdin"
+                    }
+
+                    sh "docker build -t angrycomik/order-service:latest ./order-service"
+                    sh "docker build -t angrycomik/trading-engine:latest ./trading-engine"
+
+                    sh "docker push angrycomik/order-service:latest"
+                    sh "docker push angrycomik/trading-engine:latest"
+                }
+            }
+        }
+
+        stage('Deploy to K8s') {
+            steps {
+                dir('k8s-manifests') {
+                    sh 'kubectl apply -f apps-k8s.yaml'
+
+                    sh 'kubectl rollout restart deployment/order-service'
+                    sh 'kubectl rollout restart deployment/trading-engine'
+                }
             }
         }
     }
