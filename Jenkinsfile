@@ -29,6 +29,9 @@ pipeline {
             clover(
                 cloverReportDir: 'target/site/clover',
                 cloverReportFileName: 'clover.xml'
+                healthyTarget: [methodCoverage: 70, statementCoverage: 70, conditionalCoverage: 70],
+                unhealthyTarget: [methodCoverage: 50, statementCoverage: 50, conditionalCoverage: 50],
+                failingTarget: [methodCoverage: 0, statementCoverage: 0, conditionalCoverage: 0]
             )
 
             publishHTML([
