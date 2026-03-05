@@ -1,0 +1,31 @@
+alertmanager:
+  enabled: false
+pushgateway:
+  enabled: false
+
+server:
+  retention: 1h
+  persistentVolume:
+    enabled: false
+
+  resources:
+    limits:
+      memory: 256Mi
+      cpu: 100m
+    requests:
+      memory: 128Mi
+      cpu: 50m
+
+nodeExporter:
+  enabled: true
+  resources:
+    limits:
+      memory: 50Mi
+
+extraScrapeConfigs: |
+  - job_name: 'spring-boot-apps'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: 
+        - 'order-service:8081'
+        - 'trading-engine:8082'

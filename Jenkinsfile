@@ -62,6 +62,13 @@ pipeline {
                 }
             }
         }
+        stage('Deploy Monitoring') {
+            steps {
+                script {
+                    sh 'helm upgrade --install prometheus prometheus-community/prometheus -f monitoring/prom-config.yaml'
+                }
+            }
+        }
     }
     post {
         always {
