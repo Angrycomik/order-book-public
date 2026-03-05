@@ -1,0 +1,54 @@
+service:
+  type: NodePort
+  nodePort: 30005
+
+adminPassword: admin
+
+persistence:
+  enabled: false
+
+resources:
+  limits:
+    memory: 250Mi
+    cpu: 200m
+  requests:
+    memory: 150Mi
+    cpu: 100m
+
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        type: prometheus
+        url: http://prometheus-server:80
+        access: proxy
+        isDefault: true
+
+dashboardProviders:
+  dashboardproviders.yaml:
+    apiVersion: 1
+    providers:
+      - name: 'default'
+        orgId: 1
+        folder: ''
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/default
+
+dashboards:
+  default:
+    spring-boot-stats:
+      gnetId: 11378
+      revision: 2
+      datasource: Prometheus
+    jvm-micrometer:
+      gnetId: 4701
+      revision: 1
+      datasource: Prometheus
+    kubernetes-cluster:
+      gnetId: 315
+      revision: 1
+      datasource: Prometheus

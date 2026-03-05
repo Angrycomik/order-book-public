@@ -65,7 +65,13 @@ pipeline {
         stage('Deploy Monitoring') {
             steps {
                 script {
+                    sh 'helm repo add prometheus-community https://prometheus-community.github.io/helm-charts'
+                    sh 'helm repo add grafana https://grafana.github.io/helm-charts'
+                    sh 'helm repo update'
+
                     sh 'helm upgrade --install prometheus prometheus-community/prometheus -f monitoring/prom-config.yaml'
+
+                    sh 'helm upgrade --install grafana grafana/grafana -f monitoring/grafana-config.yaml'
                 }
             }
         }
