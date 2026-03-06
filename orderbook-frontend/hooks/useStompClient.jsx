@@ -11,8 +11,7 @@ export function useStompClient(user) {
       return;
     }
 
-    const url = `${process.env.NEXT_PUBLIC_API_URL}/ws-orderbook`
-
+    const url = `${process.env.NEXT_PUBLIC_WS_URL}/ws-orderbook`
     const socket = new SockJS(url);
     const stompClient = new Client({
       webSocketFactory: () => socket,
