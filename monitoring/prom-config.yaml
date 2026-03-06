@@ -10,17 +10,17 @@ server:
 
   resources:
     limits:
-      memory: 256Mi
-      cpu: 100m
+      memory: 768Mi
+      cpu: 300m
     requests:
-      memory: 128Mi
-      cpu: 50m
+      memory: 512Mi
+      cpu: 150m
 
 nodeExporter:
   enabled: true
   resources:
     limits:
-      memory: 50Mi
+      memory: 100Mi
 
 extraScrapeConfigs: |
   - job_name: 'spring-boot-apps'
