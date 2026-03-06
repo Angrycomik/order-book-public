@@ -15,14 +15,13 @@ server:
     enabled: false
   extraVars:
     - name: GOMEMLIMIT
-      value: 600MiB
+      value: 1350MiB
   extraArgs:
-    storage.tsdb.retention.time: 1h
     storage.tsdb.wal-compression: ""
     storage.tsdb.no-lockfile: ""
   resources:
     limits:
-      memory: 768Mi
+      memory: 1536Mi
       cpu: 300m
     requests:
       memory: 512Mi
