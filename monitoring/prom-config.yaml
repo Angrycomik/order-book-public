@@ -28,7 +28,7 @@ extraArgs:
       cpu: 300m
     requests:
       memory: 512Mi
-      cpu: 150m
+      cpu: 100m
 
 nodeExporter:
   enabled: true

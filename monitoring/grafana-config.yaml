@@ -13,7 +13,7 @@ resources:
     cpu: 200m
   requests:
     memory: 150Mi
-    cpu: 100m
+    cpu: 50m
 
 datasources:
   datasources.yaml:
