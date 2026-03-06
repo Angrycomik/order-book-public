@@ -26,6 +26,18 @@ pipeline {
                 sh 'docker compose down'
             }
         }
+        stage('SonarCloud Analysis') {
+            environment {
+                SONAR_TOKEN = credentials('SONAR_TOKEN')
+            }
+            steps {
+                sh 'mvn verify sonar:sonar \
+                    -Dsonar.projectKey=Angrycomik_order-book \
+                    -Dsonar.host.url=https://sonarcloud.io \
+                    -Dsonar.token=${SONAR_TOKEN} \
+                    -DskipTests'
+            }
+        }
         stage("Build Without Clover") {
             steps {
                 sh 'mkdir -p clover-backup && cp -r target/site/clover/* clover-backup/ || true'

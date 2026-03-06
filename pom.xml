@@ -22,6 +22,7 @@
     <properties>
         <java.version>21</java.version>
         <cucumber.version>7.34.2</cucumber.version>
+        <sonar.organization>angrycomik</sonar.organization>
     </properties>
 
     <dependencies>
