@@ -5,7 +5,7 @@ pushgateway:
 
 server:
   global:
-    scrape_interval: 30s
+    scrape_interval: 60s
     scrape_timeout: 10s
   service:
     type: NodePort
@@ -16,12 +16,10 @@ server:
   extraVars:
     - name: GOMEMLIMIT
       value: 600MiB
-
-extraArgs:
-  storage.tsdb.retention.time: 2h
-  storage.tsdb.wal-compression: ""
-  storage.tsdb.no-lockfile: ""
-
+  extraArgs:
+    storage.tsdb.retention.time: 1h
+    storage.tsdb.wal-compression: ""
+    storage.tsdb.no-lockfile: ""
   resources:
     limits:
       memory: 768Mi

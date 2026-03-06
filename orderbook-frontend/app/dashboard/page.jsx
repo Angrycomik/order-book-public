@@ -6,6 +6,7 @@ import ItemSidebar from "@/components/ItemSidebar";
 import OrderBook from "@/components/OrderBook";
 import HistoryList from "@/components/HistoryList";
 import TradeForm from "@/components/TradeForm";
+import { useStompClient } from "@/hooks/useStompClient";
 
 export default function Dashboard() {
   const router = useRouter();
@@ -62,13 +63,21 @@ export default function Dashboard() {
 
           <div className="col-span-6 flex flex-col bg-zinc-900">
             <div className="px-4 py-2">
-              <OrderBook assetId={selectedItem} stompClient={stompClient} lastPrice={lastPrice} />
+              <OrderBook
+                assetId={selectedItem}
+                stompClient={stompClient}
+                lastPrice={lastPrice}
+              />
             </div>
             <TradeForm selectedItem={selectedItem} />
           </div>
 
           <div className="col-span-3 border-l border-gray bg-zinc-900">
-            <HistoryList assetId={selectedItem} stompClient={stompClient} onPriceUpdate={setLastPrice} />
+            <HistoryList
+              assetId={selectedItem}
+              stompClient={stompClient}
+              onPriceUpdate={setLastPrice}
+            />
           </div>
         </div>
       </div>
