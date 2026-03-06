@@ -6,14 +6,12 @@ import ItemSidebar from "@/components/ItemSidebar";
 import OrderBook from "@/components/OrderBook";
 import HistoryList from "@/components/HistoryList";
 import TradeForm from "@/components/TradeForm";
-import { Client } from "@stomp/stompjs";
-import SockJS from "sockjs-client";
 
 export default function Dashboard() {
   const router = useRouter();
   const { user, loading } = useAuth();
   const [selectedItem, setSelectedItem] = useState("AAA");
-  const [stompClient, setStompClient] = useState(null);
+  const stompClient = useStompClient(user);
   const [lastPrice, setLastPrice] = useState(0);
 
   useEffect(() => {
@@ -25,17 +23,6 @@ export default function Dashboard() {
       router.push("/login");
     }
   }, [loading, user, router]);
-
-  useEffect(() => {
-    if (!user) return;
-    const socket = new SockJS("http://localhost:8081/ws-orderbook");
-    const client = new Client({
-      webSocketFactory: () => socket,
-      onConnect: () => setStompClient(client),
-    });
-    client.activate();
-    return () => client.deactivate();
-  }, [user]);
 
   if (loading) {
     return (

@@ -1,4 +1,4 @@
-const API_AUTH_URL = "http://localhost:8081/api/auth";
+const API_AUTH_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/auth`;
 
 export const authApi = {
   register: async (username, password) => {

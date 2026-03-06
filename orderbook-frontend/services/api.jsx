@@ -1,9 +1,9 @@
-const API_BASE_URL = "http://localhost:8081/api";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export const orderbookApi = {
   fetchOrderbook: async (assetId) => {
     const empty = { asks: [], bids: [], lastPrice: 0 };
-    const res = await fetch(`${API_BASE_URL}/orders/orderbook/${assetId}`, {
+    const res = await fetch(`${API_BASE_URL}/api/orders/orderbook/${assetId}`, {
       credentials: "include",
     });
 
@@ -15,7 +15,7 @@ export const orderbookApi = {
   },
 
   fetchTradeHistory: async (assetId) => {
-    const res = await fetch(`${API_BASE_URL}/trades/${assetId}`, {
+    const res = await fetch(`${API_BASE_URL}/api/trades/${assetId}`, {
       credentials: "include",
     });
     if (!res.ok) {
@@ -26,7 +26,7 @@ export const orderbookApi = {
   },
 
   placeOrder: async (instrument, price, quantity, orderType) => {
-    const res = await fetch(`${API_BASE_URL}/orders`, {
+    const res = await fetch(`${API_BASE_URL}/api/orders`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
