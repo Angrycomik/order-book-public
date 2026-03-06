@@ -4,9 +4,23 @@ pushgateway:
   enabled: false
 
 server:
+  global:
+    scrape_interval: 30s
+    scrape_timeout: 10s
+  service:
+    type: NodePort
+    nodePort: 30090
   retention: 1h
   persistentVolume:
     enabled: false
+  extraVars:
+    - name: GOMEMLIMIT
+      value: 600MiB
+
+extraArgs:
+  storage.tsdb.retention.time: 2h
+  storage.tsdb.wal-compression: ""
+  storage.tsdb.no-lockfile: ""
 
   resources:
     limits:
