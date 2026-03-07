@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class OrderPlacementConsumer {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(OrderPlacementConsumer.class);
+    private static final Logger log = LoggerFactory.getLogger(OrderPlacementConsumer.class);
     private final SORTService sortService;
     private final TradeReportProducer tradeReportProducer;
     private final OrderBookStateProducer orderBookStateProducer;
@@ -26,7 +26,7 @@ public class OrderPlacementConsumer {
 
     @KafkaListener(topics = {"${spring.kafka.topic.name}"}, groupId = "stock")
     public void consume(OrderEvent orderEvent){
-        LOGGER.info("Order Event received => {}", orderEvent);
+        log.info("Order Event received => {}", orderEvent);
 
         OrderRecord initialOrder = orderEvent.getOrder();
         OrderRecord processedOrder = sortService.executeTrade(initialOrder);

@@ -15,7 +15,7 @@ import org.springframework.stereotype.Service;
 public class OrderPlacementProducer {
     private final NewTopic topic;
     private final KafkaTemplate<String, OrderEvent> kafkaTemplate;
-    private final Logger LOGGER = LoggerFactory.getLogger(OrderPlacementProducer.class);
+    private static final Logger log = LoggerFactory.getLogger(OrderPlacementProducer.class);
 
 
     public OrderPlacementProducer(@Qualifier("orderTopic") NewTopic topic, KafkaTemplate<String, OrderEvent> kafkaTemplate) {
@@ -25,7 +25,7 @@ public class OrderPlacementProducer {
 
 
     public void send(OrderEvent orderEvent){
-        LOGGER.info("Order Event sent => {}", orderEvent);
+        log.info("Order Event sent => {}", orderEvent);
 
         Message<OrderEvent> message = MessageBuilder
                 .withPayload(orderEvent)

@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class OrderBookStateProducer {
-    private final Logger LOGGER = LoggerFactory.getLogger(OrderBookStateProducer.class);
+    private static final Logger log = LoggerFactory.getLogger(OrderBookStateProducer.class);
 
     private final NewTopic topic;
     private final KafkaTemplate<String, OrderBookView> kafkaTemplate;
@@ -25,7 +25,7 @@ public class OrderBookStateProducer {
     }
 
     public void send(OrderBookView orderBookView) {
-        LOGGER.info("Order Book View sent => {}", orderBookView);
+        log.info("Order Book View sent => {}", orderBookView);
         Message<OrderBookView> message = MessageBuilder
                 .withPayload(orderBookView)
                 .setHeader(KafkaHeaders.TOPIC, topic.name())

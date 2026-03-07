@@ -16,7 +16,7 @@ import java.util.*;
 
 @Service
 public class SORTService {
-    private final Logger LOGGER = LoggerFactory.getLogger(SORTService.class);
+    private static final Logger log = LoggerFactory.getLogger(SORTService.class);
 
     private final TradeHistoryResultProducer tradeHistoryResultProducer;
 
@@ -43,21 +43,21 @@ public class SORTService {
         double bestInternalPrice = getBestPrice(order.orderType(), internal);
         BestPriceResult bestExternalPrice = findBestExternalPrice(instrument, order.orderType());
 
-        LOGGER.info("Best price for instrument {} internal: {} external: {}", instrument, bestInternalPrice, bestExternalPrice);
+        log.info("Best price for instrument {} internal: {} external: {}", instrument, bestInternalPrice, bestExternalPrice);
         TradeExecutionResult result = new TradeExecutionResult(order, List.of());
 
         if (shouldUseInternal(order.orderType(), bestInternalPrice, bestExternalPrice.price())) {
-            LOGGER.info("Using internal exchange");
+            log.info("Using internal exchange");
             result = internal.execute(order);
         } else if (bestExternalPrice.exchange() != null && isGoodPrice(order.orderType(), order.price(), bestExternalPrice.price())) {
-            LOGGER.info("Using external exchange: {}", bestExternalPrice.exchange().getName());
+            log.info("Using external exchange: {}", bestExternalPrice.exchange().getName());
             result = bestExternalPrice.exchange().getOrderBook(instrument).execute(order);
         }
 
         result.trades().forEach(tradeHistoryResultProducer::send);
         order = result.remainingOrder();
 
-        LOGGER.info("Trading cycle is finished. Order details: {}", order);
+        log.info("Trading cycle is finished. Order details: {}", order);
 
         if (order.quantity() > 0) {
             internal.add(order);

@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class TradeHistoryResultConsumer {
-    private final Logger LOGGER = LoggerFactory.getLogger(TradeHistoryResultConsumer.class);
+    private static final Logger log = LoggerFactory.getLogger(TradeHistoryResultConsumer.class);
 
     private final TradeHistoryService tradeHistoryService;
     private final SimpMessagingTemplate messagingTemplate;
@@ -23,7 +23,7 @@ public class TradeHistoryResultConsumer {
 
     @KafkaListener(topics = "${spring.kafka.topic.trade-history}", groupId = "trade-history-group")
     public void consume(TradeRecord record) {
-        LOGGER.info("Trade History Record received => {}", record);
+        log.info("Trade History Record received => {}", record);
 
         tradeHistoryService.processAndSaveTrade(record);
 

@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class OrderBookStateConsumer {
-    private final Logger LOGGER = LoggerFactory.getLogger(OrderBookStateConsumer.class);
+    private static final Logger log = LoggerFactory.getLogger(OrderBookStateConsumer.class);
 
     private final OrderBookBroadcastService broadcastService;
 
@@ -19,7 +19,7 @@ public class OrderBookStateConsumer {
 
     @KafkaListener(topics = "${spring.kafka.topic.orderbook:orderbook_updates}", groupId = "orderbook-view-sync")
     public void consume(OrderBookView orderBookView) {
-        LOGGER.info("Order Book View received => {}", orderBookView);
+        log.info("Order Book View received => {}", orderBookView);
         broadcastService.broadcast(orderBookView);
     }
 }

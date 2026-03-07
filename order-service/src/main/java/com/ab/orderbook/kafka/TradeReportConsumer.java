@@ -12,7 +12,7 @@ import org.springframework.stereotype.Service;
 public class TradeReportConsumer {
     private final OrderRepository orderRepository;
     private final SimpMessagingTemplate messagingTemplate;
-    private final Logger LOGGER = LoggerFactory.getLogger(TradeReportConsumer.class);
+    private static final Logger log = LoggerFactory.getLogger(TradeReportConsumer.class);
 
 
     public TradeReportConsumer(OrderRepository orderRepository, SimpMessagingTemplate messagingTemplate) {
@@ -22,14 +22,14 @@ public class TradeReportConsumer {
 
     @KafkaListener(topics = "${spring.kafka.topic.results}", groupId = "order-service-group")
     public void consumeResult(OrderEvent event) {
-        LOGGER.info("Received result for order: {}", event.getOrder());
+        log.info("Received result for order: {}", event.getOrder());
 
         orderRepository.findById(event.getOrder().orderId()).ifPresent(order -> {
             order.setOrderStatus(event.getOrderStatus());
 
             orderRepository.save(order);
 
-            LOGGER.info("Order {} status updated to {}", order.getId(), order.getOrderStatus());
+            log.info("Order {} status updated to {}", order.getId(), order.getOrderStatus());
 
             messagingTemplate.convertAndSend("/topic/orders/" + order.getUser().getId(), event);
         });

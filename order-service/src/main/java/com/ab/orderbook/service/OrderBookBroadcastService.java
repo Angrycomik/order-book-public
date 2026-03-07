@@ -11,7 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class OrderBookBroadcastService {
-    private final Logger LOGGER = LoggerFactory.getLogger(OrderBookBroadcastService.class);
+    private static final Logger log = LoggerFactory.getLogger(OrderBookBroadcastService.class);
     private final Map<String, OrderBookView> cache = new ConcurrentHashMap<>();
 
     private final SimpMessagingTemplate messagingTemplate;
@@ -22,14 +22,14 @@ public class OrderBookBroadcastService {
 
     public void broadcast(OrderBookView orderBookView) {
         if (orderBookView == null || orderBookView.getInstrument() == null) {
-            LOGGER.info("No view found");
+            log.info("No view found");
             return;
         }
 
         cache.put(orderBookView.getInstrument(), orderBookView);
 
         String destination = "/topic/orderbook/" + orderBookView.getInstrument();
-        LOGGER.info("Sending order book view to {}", destination);
+        log.info("Sending order book view to {}", destination);
         messagingTemplate.convertAndSend(destination, orderBookView);
     }
 

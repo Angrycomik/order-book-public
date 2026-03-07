@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class TradeHistoryResultProducer {
-    private final Logger LOGGER = LoggerFactory.getLogger(TradeHistoryResultProducer.class);
+    private static final Logger log = LoggerFactory.getLogger(TradeHistoryResultProducer.class);
 
     private final NewTopic topic;
     private final KafkaTemplate<String, TradeRecord> kafkaTemplate;
@@ -25,7 +25,7 @@ public class TradeHistoryResultProducer {
     }
 
     public void send(TradeRecord trade) {
-        LOGGER.info("Trade History Record sent => {}", trade);
+        log.info("Trade History Record sent => {}", trade);
 
         Message<TradeRecord> message = MessageBuilder
                 .withPayload(trade)

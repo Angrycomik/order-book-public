@@ -21,7 +21,7 @@ import java.util.List;
 @Service
 public class OrderService {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(OrderService.class);
+    private static final Logger log = LoggerFactory.getLogger(OrderService.class);
     OrderRepository orderRepository;
     UserService userService;
     OrderPlacementProducer orderPlacementProducer;
@@ -72,7 +72,7 @@ public class OrderService {
         OrderBookView orderBookView = broadcastService.getCache(instrument);
 
         if (orderBookView == null) {
-            LOGGER.info("No data in cache for {}", instrument);        }
+            log.info("No data in cache for {}", instrument);        }
 
         return orderBookView;
     }
