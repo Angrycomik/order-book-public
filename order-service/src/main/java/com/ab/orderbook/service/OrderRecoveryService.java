@@ -1,0 +1,48 @@
+package com.ab.orderbook.service;
+
+import com.ab.orderbook.kafka.OrderPlacementProducer;
+import com.ab.orderbook.model.Order;
+import com.ab.orderbook.repository.OrderRepository;
+import com.ab.shared.model.OrderRecord;
+import com.ab.shared.model.dto.OrderEvent;
+import com.ab.shared.model.enums.OrderStatus;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class OrderRecoveryService {
+
+    private static final Logger log = LoggerFactory.getLogger(OrderRecoveryService.class);
+
+    private final OrderRepository orderRepository;
+    private final OrderPlacementProducer orderPlacementProducer;
+
+    public OrderRecoveryService(OrderRepository orderRepository, OrderPlacementProducer orderPlacementProducer) {
+        this.orderRepository = orderRepository;
+        this.orderPlacementProducer = orderPlacementProducer;
+    }
+
+    @EventListener(ApplicationReadyEvent.class)
+    public void recoverActiveOrders() {
+        log.info("Recovering active orders from database...");
+
+        List<Order> activeOrders = orderRepository.findAll().stream()
+                .filter(o -> o.getOrderStatus() == OrderStatus.PENDING || o.getOrderStatus() == OrderStatus.PARTIALLY_FILLED)
+                .toList();
+
+        for (Order o : activeOrders) {
+            OrderEvent event = new OrderEvent(
+                    "Load orders to memory",
+                    o.getOrderStatus(),
+                    new OrderRecord(o.getId(), o.getUser().getId(), o.getInstrument(), o.getPrice(), o.getQuantity(), o.getOrderType())
+            );
+
+            orderPlacementProducer.send(event);
+        }
+    }
+}

@@ -8,6 +8,7 @@ import com.ab.shared.model.dto.OrderRowDto;
 import com.ab.shared.model.enums.OrderType;
 import com.ab.tradingengine.kafka.TradeHistoryResultProducer;
 import com.ab.tradingengine.model.Exchange;
+import com.ab.tradingengine.service.interfaces.ITradeMatchingEngine;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -15,7 +16,7 @@ import org.springframework.stereotype.Service;
 import java.util.*;
 
 @Service
-public class SORTService {
+public class SORTService implements ITradeMatchingEngine {
     private static final Logger log = LoggerFactory.getLogger(SORTService.class);
 
     private final TradeHistoryResultProducer tradeHistoryResultProducer;
@@ -36,6 +37,7 @@ public class SORTService {
         this.internalOrderBooks = internalOrderBooks;
     }
 
+    @Override
     public OrderRecord executeTrade(OrderRecord order) {
         String instrument = order.instrument();
         OrderBook internal = internalOrderBooks.computeIfAbsent(instrument, k -> new OrderBook());
@@ -113,6 +115,7 @@ public class SORTService {
 
     private record BestPriceResult(Exchange exchange, double price) {}
 
+    @Override
     public OrderBookView buildOrderBookView(String instrument) {
         OrderBook orderBook = internalOrderBooks.get(instrument);
 
