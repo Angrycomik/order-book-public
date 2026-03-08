@@ -8,15 +8,15 @@ import org.springframework.kafka.config.TopicBuilder;
 
 @Configuration
 public class KafkaConfig {
-    @Value("${spring.kafka.topic.name}")
-    private String orderTopic;
+    @Value("${app.kafka.topic.order-placement:order_placement}")
+    private String orderPlacementTopic;
 
     @Value("${app.kafka.topic.trade-history:trade_history}")
     private String tradeHistoryTopic;
 
     @Bean
-    public NewTopic orderTopic(){
-        return TopicBuilder.name(orderTopic).build();
+    public NewTopic orderPlacementTopic(){
+        return TopicBuilder.name(orderPlacementTopic).build();
     }
 
     @Bean

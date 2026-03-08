@@ -24,7 +24,7 @@ public class OrderPlacementConsumer {
         this.orderBookStateProducer = orderBookStateProducer;
     }
 
-    @KafkaListener(topics = {"${spring.kafka.topic.name}"}, groupId = "stock")
+    @KafkaListener(topics = {"${spring.kafka.topic.order-placement}"}, groupId = "stock")
     public void consume(OrderEvent orderEvent){
         log.info("Order Event received => {}", orderEvent);
 

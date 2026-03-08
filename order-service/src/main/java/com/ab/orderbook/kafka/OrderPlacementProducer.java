@@ -18,7 +18,7 @@ public class OrderPlacementProducer {
     private static final Logger log = LoggerFactory.getLogger(OrderPlacementProducer.class);
 
 
-    public OrderPlacementProducer(@Qualifier("orderTopic") NewTopic topic, KafkaTemplate<String, OrderEvent> kafkaTemplate) {
+    public OrderPlacementProducer(@Qualifier("orderPlacementTopic") NewTopic topic, KafkaTemplate<String, OrderEvent> kafkaTemplate) {
         this.topic = topic;
         this.kafkaTemplate = kafkaTemplate;
     }
