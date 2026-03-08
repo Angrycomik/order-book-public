@@ -30,6 +30,7 @@ public class TradeReportProducer {
         Message<OrderEvent> message = MessageBuilder
                 .withPayload(orderEvent)
                 .setHeader(KafkaHeaders.TOPIC, resultsTopic.name())
+                .setHeader(KafkaHeaders.KEY, orderEvent.getOrder().instrument())
                 .build();
 
         kafkaTemplate.send(message);

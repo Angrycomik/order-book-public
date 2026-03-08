@@ -29,6 +29,7 @@ public class OrderBookStateProducer {
         Message<OrderBookView> message = MessageBuilder
                 .withPayload(orderBookView)
                 .setHeader(KafkaHeaders.TOPIC, topic.name())
+                .setHeader(KafkaHeaders.KEY, orderBookView.getInstrument())
                 .build();
 
         kafkaTemplate.send(message);
