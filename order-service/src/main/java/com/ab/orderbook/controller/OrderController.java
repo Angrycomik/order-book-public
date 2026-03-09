@@ -1,8 +1,10 @@
 package com.ab.orderbook.controller;
 
+import com.ab.orderbook.model.dto.response.ActiveOrderDto;
 import com.ab.orderbook.model.dto.request.OrderRequestDto;
 import com.ab.orderbook.service.OrderService;
 import com.ab.shared.model.dto.OrderBookView;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -33,4 +35,14 @@ public class OrderController {
         return ResponseEntity.ok(orderBookView);
     }
 
+    @GetMapping("/active/{page}")
+    public Page<ActiveOrderDto> getActiveOrderBook(@PathVariable int page, Authentication authentication) {
+        return orderService.getUserActiveOrders(page, authentication.getName());
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> cancelOrder(@PathVariable Long id, Authentication authentication) {
+        orderService.cancelOrder(id, authentication.getName());
+        return ResponseEntity.noContent().build();
+    }
 }
