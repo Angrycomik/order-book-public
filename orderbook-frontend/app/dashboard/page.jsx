@@ -1,11 +1,12 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import ItemSidebar from "@/components/ItemSidebar";
-import OrderBook from "@/components/OrderBook";
-import HistoryList from "@/components/HistoryList";
-import TradeForm from "@/components/TradeForm";
+import Loading from "@/components/Loading";
+import ItemSidebar from "@/components/Dashboard/ItemSidebar";
+import OrderBook from "@/components/Dashboard/OrderBook";
+import HistoryList from "@/components/Dashboard/HistoryList";
+import TradeForm from "@/components/Dashboard/TradeForm";
 import { useStompClient } from "@/hooks/useStompClient";
 
 export default function Dashboard() {
@@ -26,13 +27,7 @@ export default function Dashboard() {
   }, [loading, user, router]);
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-zinc-950 flex items-center justify-center">
-        <div className="text-white text-xl animate-pulse">
-          Checking session…
-        </div>
-      </div>
-    );
+    <Loading />;
   }
 
   if (!user) return null;
@@ -46,7 +41,7 @@ export default function Dashboard() {
               {selectedItem}
             </span>
           </div>
-          <div className="flex gap-8">
+          <div className="flex items-center gap-4">
             <div className="text-right">
               <p className="text-[10px] text-gray-400 uppercase">Balance</p>
               <p className="text-sm font-mono font-bold text-emerald-400">
@@ -72,12 +67,14 @@ export default function Dashboard() {
             <TradeForm selectedItem={selectedItem} />
           </div>
 
-          <div className="col-span-3 border-l border-gray bg-zinc-900">
-            <HistoryList
-              assetId={selectedItem}
-              stompClient={stompClient}
-              onPriceUpdate={setLastPrice}
-            />
+          <div className="col-span-3 border-l border-gray bg-zinc-900 relative">
+            <div className="absolute inset-0 flex flex-col">
+              <HistoryList
+                assetId={selectedItem}
+                stompClient={stompClient}
+                onPriceUpdate={setLastPrice}
+              />
+            </div>
           </div>
         </div>
       </div>

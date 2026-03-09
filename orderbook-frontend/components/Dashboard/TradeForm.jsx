@@ -1,6 +1,6 @@
 "use client";
-import React, { useState } from "react";
-import { orderbookApi } from "../services/api";
+import { useState } from "react";
+import { orderbookApi } from "../../services/api";
 
 export default function TradeForm({ selectedItem }) {
   const [price, setPrice] = useState("");

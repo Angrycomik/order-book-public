@@ -1,6 +1,6 @@
 "use client";
-import OrderRow from "@/components/OrderRow";
-import { useOrderBook } from "../hooks/useOrderBook";
+import OrderRow from "@/components/Dashboard/OrderRow";
+import { useOrderBook } from "../../hooks/useOrderBook";
 
 export default function OrderBook({ assetId, stompClient, lastPrice }) {
   const { asks, bids } = useOrderBook(assetId, stompClient);

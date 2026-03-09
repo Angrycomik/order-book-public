@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import { useState } from "react";
 
 export default function ItemSidebar({ onSelect, activeItem }) {
   const items = ["AAA", "BBB", "CCC", "DDD"];
