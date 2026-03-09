@@ -24,4 +24,12 @@ public interface ITradeMatchingEngine {
      */
     OrderBookView buildOrderBookView(String instrument);
 
+    /**
+     * Cancels an order in the order book
+     *
+     * @param order The order to cancel
+     * @return true or false based on the operation success
+     */
+    boolean cancelOrder(OrderRecord order);
+
 }

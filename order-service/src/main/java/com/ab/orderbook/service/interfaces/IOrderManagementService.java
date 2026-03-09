@@ -1,7 +1,9 @@
 package com.ab.orderbook.service.interfaces;
 
 import com.ab.orderbook.model.dto.request.OrderRequestDto;
+import com.ab.orderbook.model.dto.response.ActiveOrderDto;
 import com.ab.shared.model.dto.OrderBookView;
+import org.springframework.data.domain.Page;
 
 /**
  * Interface for order management operations
@@ -24,4 +26,20 @@ public interface IOrderManagementService {
      */
     OrderBookView getOrderBookView(String instrument);
 
+    /**
+     * Retrieves active orders for a user
+     *
+     * @param page Page number
+     * @param username The authenticated user's username
+     * @return Page object of active orders
+     */
+    Page<ActiveOrderDto> getUserActiveOrders(int page, String username);
+
+    /**
+     * Cancels the existing order
+     *
+     * @param id The order to cancel
+     * @param username The authenticated user's username
+     */
+    void cancelOrder(Long id, String username);
 }

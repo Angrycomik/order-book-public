@@ -11,6 +11,10 @@ public class OrderBook {
         orders.add(incoming);
     }
 
+    public boolean cancelOrder(Long orderId) {
+        return orders.removeIf(o -> o.orderId().equals(orderId));
+    }
+
     public List<OrderRecord> getOrders() {
         return orders;
     }

@@ -116,6 +116,16 @@ public class SORTService implements ITradeMatchingEngine {
     private record BestPriceResult(Exchange exchange, double price) {}
 
     @Override
+    public boolean cancelOrder(OrderRecord order) {
+        String instrument = order.instrument();
+        OrderBook internal = internalOrderBooks.get(instrument);
+        if (internal == null) {
+            return false;
+        }
+        return internal.cancelOrder(order.orderId());
+    }
+
+    @Override
     public OrderBookView buildOrderBookView(String instrument) {
         OrderBook orderBook = internalOrderBooks.get(instrument);
 

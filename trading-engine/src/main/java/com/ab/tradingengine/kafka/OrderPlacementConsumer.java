@@ -25,10 +25,33 @@ public class OrderPlacementConsumer {
     }
 
     @KafkaListener(topics = {"${spring.kafka.topic.order-placement}"}, groupId = "stock")
-    public void consume(OrderEvent orderEvent){
+    public void consume(OrderEvent orderEvent) {
         log.info("Order Event received => {}", orderEvent);
 
         OrderRecord initialOrder = orderEvent.getOrder();
+
+        if (orderEvent.getOrderStatus() == OrderStatus.CANCELED) {
+            handleCancellation(orderEvent, initialOrder);
+        } else {
+            handleTradeExecution(orderEvent, initialOrder);
+        }
+
+        tradeReportProducer.sendResult(orderEvent);
+
+        OrderBookView orderBookView = sortService.buildOrderBookView(initialOrder.instrument());
+        orderBookStateProducer.send(orderBookView);
+    }
+
+    private void handleCancellation(OrderEvent orderEvent, OrderRecord initialOrder) {
+        boolean result = sortService.cancelOrder(initialOrder);
+        if (result) {
+            orderEvent.setMessage("Order cancelled");
+        } else {
+            orderEvent.setMessage("Order not found or filled");
+        }
+    }
+
+    private void handleTradeExecution(OrderEvent orderEvent, OrderRecord initialOrder) {
         OrderRecord processedOrder = sortService.executeTrade(initialOrder);
 
         if (processedOrder.quantity() == 0) {
@@ -41,10 +64,5 @@ public class OrderPlacementConsumer {
             orderEvent.setOrderStatus(OrderStatus.PENDING);
             orderEvent.setMessage("Added to order book");
         }
-
-        tradeReportProducer.sendResult(orderEvent);
-
-        OrderBookView orderBookView = sortService.buildOrderBookView(initialOrder.instrument());
-        orderBookStateProducer.send(orderBookView);
     }
 }

@@ -5,6 +5,7 @@ import com.ab.orderbook.model.OrderBookUser;
 import com.ab.orderbook.model.dto.response.TradeHistoryDto;
 import com.ab.orderbook.repository.OrderRepository;
 import com.ab.orderbook.repository.TradeRepository;
+import com.ab.orderbook.service.interfaces.ITradeHistoryManagementService;
 import com.ab.shared.model.TradeRecord;
 import com.ab.shared.model.enums.OrderType;
 import org.slf4j.Logger;
@@ -17,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Service
-public class TradeHistoryService {
+public class TradeHistoryService implements ITradeHistoryManagementService {
     private static final Logger log = LoggerFactory.getLogger(TradeHistoryService.class);
 
     private final OrderRepository orderRepository;
@@ -33,6 +34,7 @@ public class TradeHistoryService {
     }
 
     @Transactional
+    @Override
     public Trade processAndSaveTrade(TradeRecord tradeRecord) {
         log.info("Saving trade record {}", tradeRecord);
 
@@ -52,10 +54,12 @@ public class TradeHistoryService {
         return tradeRepository.save(trade);
     }
 
+    @Override
     public List<Trade> getRecentTrades(String instrument) {
         return tradeRepository.findTop25ByInstrumentOrderByTimestampDesc(instrument);
     }
 
+    @Override
     public Page<TradeHistoryDto> getUserTradeHistory(String username, int page) {
         log.info("Getting trade history for user {}", username);
 
