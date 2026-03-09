@@ -17,6 +17,7 @@ export function AuthProvider({ children }) {
         setUser(data);
       } catch (err) {
         console.log("User not logged in");
+        await authApi.logout();
         setUser(null);
       } finally {
         setLoading(false);

@@ -43,4 +43,29 @@ export const orderbookApi = {
     }
     return res;
   },
+
+  fetchActiveOrders: async (page) => {
+    const res = await fetch(`${API_BASE_URL}/api/orders/active/${page}`, {
+      credentials: "include",
+    });
+    if (!res.ok) throw new Error("Failed to load active orders");
+    return res.json();
+  },
+
+  fetchUserTradeHistory: async (page) => {
+    const res = await fetch(`${API_BASE_URL}/api/trades/history/${page}`, {
+      credentials: "include",
+    });
+    if (!res.ok) throw new Error("Failed to load trade history");
+    return res.json();
+  },
+
+  cancelOrder: async (id) => {
+    const res = await fetch(`${API_BASE_URL}/api/orders/${id}`, {
+      method: "DELETE",
+      credentials: "include",
+    });
+    if (!res.ok) throw new Error("Failed to cancel order");
+    return res;
+  },
 };
