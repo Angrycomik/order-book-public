@@ -106,5 +106,6 @@ public class SORTSteps {
 
     @Then("the trade should be executed on the {string} exchange")
     public void checkExchange(String exchange) {
+        // must be verified by logs
     }
 }

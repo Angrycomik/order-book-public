@@ -17,6 +17,8 @@
         <module>shared-common</module>
         <module>order-service</module>
         <module>trading-engine</module>
+        <module>auth-service</module>
+        <module>api-gateway</module>
     </modules>
 
     <properties>

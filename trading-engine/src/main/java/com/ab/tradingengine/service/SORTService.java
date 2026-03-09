@@ -21,8 +21,8 @@ public class SORTService implements ITradeMatchingEngine {
 
     private final TradeHistoryResultProducer tradeHistoryResultProducer;
 
-    private final double NO_BID_PRICE = 0;
-    private final double NO_ASK_PRICE = Double.MAX_VALUE;
+    private static final double NO_BID_PRICE = 0;
+    private static final double NO_ASK_PRICE = Double.MAX_VALUE;
 
     private final Map<String, OrderBook> internalOrderBooks;
     private final List<Exchange> exchanges;
