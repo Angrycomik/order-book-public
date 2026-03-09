@@ -1,9 +1,16 @@
 package com.ab.orderbook.service;
 
 import com.ab.orderbook.model.Trade;
+import com.ab.orderbook.model.OrderBookUser;
+import com.ab.orderbook.model.dto.response.TradeHistoryDto;
 import com.ab.orderbook.repository.OrderRepository;
 import com.ab.orderbook.repository.TradeRepository;
 import com.ab.shared.model.TradeRecord;
+import com.ab.shared.model.enums.OrderType;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -11,24 +18,33 @@ import java.util.List;
 
 @Service
 public class TradeHistoryService {
+    private static final Logger log = LoggerFactory.getLogger(TradeHistoryService.class);
+
     private final OrderRepository orderRepository;
     private final TradeRepository tradeRepository;
+    private final UserService userService;
 
-    public TradeHistoryService(OrderRepository orderRepository, TradeRepository tradeRepository) {
+    private static final int PAGE_SIZE = 10;
+
+    public TradeHistoryService(OrderRepository orderRepository, TradeRepository tradeRepository, UserService userService) {
         this.orderRepository = orderRepository;
         this.tradeRepository = tradeRepository;
+        this.userService = userService;
     }
 
     @Transactional
     public Trade processAndSaveTrade(TradeRecord tradeRecord) {
-        Trade trade = new Trade();
-        trade.setInstrument(tradeRecord.instrument());
-        trade.setPrice(tradeRecord.price());
-        trade.setQuantity(tradeRecord.quantity());
-        trade.setTakerSide(tradeRecord.takerSide());
-        trade.setTimestamp(tradeRecord.timestamp());
-        trade.setTakerUserId(tradeRecord.takerUserId());
-        trade.setMakerUserId(tradeRecord.makerUserId());
+        log.info("Saving trade record {}", tradeRecord);
+
+        Trade trade = Trade.builder()
+                .instrument(tradeRecord.instrument())
+                .price(tradeRecord.price())
+                .quantity(tradeRecord.quantity())
+                .takerSide(tradeRecord.takerSide())
+                .timestamp(tradeRecord.timestamp())
+                .takerUserId(tradeRecord.takerUserId())
+                .makerUserId(tradeRecord.makerUserId())
+                .build();
 
         orderRepository.findById(tradeRecord.takerOrderId()).ifPresent(trade::setTakerOrder);
         orderRepository.findById(tradeRecord.makerOrderId()).ifPresent(trade::setMakerOrder);
@@ -38,5 +54,35 @@ public class TradeHistoryService {
 
     public List<Trade> getRecentTrades(String instrument) {
         return tradeRepository.findTop25ByInstrumentOrderByTimestampDesc(instrument);
+    }
+
+    public Page<TradeHistoryDto> getUserTradeHistory(String username, int page) {
+        log.info("Getting trade history for user {}", username);
+
+        OrderBookUser user = userService.findByUsername(username);
+        Page<Trade> trades = tradeRepository.findByTakerUserIdOrMakerUserIdOrderByTimestampDesc(
+                user.getId(), user.getId(), PageRequest.of(page, PAGE_SIZE));
+
+        return trades.map(t -> mapToDto(t, user.getId()));
+    }
+
+    private TradeHistoryDto mapToDto(Trade trade, Long userId) {
+        OrderType side;
+        if (trade.getTakerUserId().equals(userId)) {
+            side = trade.getTakerSide();
+        } else {
+            side = trade.getTakerSide() == OrderType.BUY
+                    ? OrderType.SELL
+                    : OrderType.BUY;
+        }
+
+        return new TradeHistoryDto(
+                trade.getId(),
+                trade.getInstrument(),
+                trade.getPrice(),
+                trade.getQuantity(),
+                side,
+                trade.getTimestamp()
+        );
     }
 }
