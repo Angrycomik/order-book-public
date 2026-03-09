@@ -50,7 +50,7 @@ public class SecurityConfig {
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/login", "/api/auth/register", "/api/auth/logout", "/actuator/**").permitAll()
+                        .requestMatchers("/api/auth/login", "/api/auth/register", "/api/auth/logout", "/actuator/**", "/.well-known/jwks.json").permitAll()
                         .requestMatchers("/h2-console/**").permitAll()
                         .requestMatchers(SWAGGER_PATHS).permitAll()
                         .anyRequest().authenticated()
@@ -66,7 +66,8 @@ public class SecurityConfig {
             String uri = request.getRequestURI();
             if (uri.contains("/api/auth/login") ||
                     uri.contains("/api/auth/register") ||
-                    uri.contains("/api/auth/logout")) {
+                    uri.contains("/api/auth/logout") ||
+                    uri.contains("/.well-known/jwks.json")) {
                 return null;
             }
 
