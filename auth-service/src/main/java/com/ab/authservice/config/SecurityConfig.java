@@ -28,7 +28,6 @@ import org.springframework.web.util.WebUtils;
 import java.security.KeyPair;
 import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
-import java.util.UUID;
 
 @Configuration
 public class SecurityConfig {
@@ -43,7 +42,6 @@ public class SecurityConfig {
         };
 
         return http
-                .cors(Customizer.withDefaults())
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .bearerTokenResolver(bearerTokenResolver())
                         .jwt(Customizer.withDefaults())
@@ -95,7 +93,7 @@ public class SecurityConfig {
     public JwtEncoder jwtEncoder(KeyPair keyPair) {
         RSAKey rsaKey = new RSAKey.Builder((RSAPublicKey) keyPair.getPublic())
                 .privateKey((RSAPrivateKey) keyPair.getPrivate())
-                .keyID(UUID.randomUUID().toString())
+                .keyID("trading-app-key-id")
                 .build();
         return new NimbusJwtEncoder(new ImmutableJWKSet<>(new JWKSet(rsaKey)));
     }

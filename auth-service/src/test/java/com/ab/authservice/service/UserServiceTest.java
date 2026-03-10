@@ -1,7 +1,7 @@
-package com.ab.orderbook.service;
+package com.ab.authservice.service;
 
-import com.ab.orderbook.model.OrderBookUser;
-import com.ab.orderbook.repository.OrderBookUserRepository;
+import com.ab.authservice.model.OrderBookUser;
+import com.ab.authservice.repository.OrderBookUserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

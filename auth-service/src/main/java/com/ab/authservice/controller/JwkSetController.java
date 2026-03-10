@@ -8,7 +8,6 @@ import org.springframework.web.bind.annotation.RestController;
 import java.security.KeyPair;
 import java.security.interfaces.RSAPublicKey;
 import java.util.Map;
-import java.util.UUID;
 
 @RestController
 public class JwkSetController {
@@ -18,7 +17,7 @@ public class JwkSetController {
     public JwkSetController(KeyPair keyPair) {
         RSAPublicKey publicKey = (RSAPublicKey) keyPair.getPublic();
         this.rsaKey = new RSAKey.Builder(publicKey)
-                .keyID(UUID.randomUUID().toString())
+                .keyID("trading-app-key-id")
                 .build();
     }
 

@@ -25,7 +25,6 @@ public class SecurityConfig {
         };
 
         return http
-                .cors(Customizer.withDefaults())
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .bearerTokenResolver(bearerTokenResolver())
                         .jwt(Customizer.withDefaults())
@@ -33,6 +32,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/**").permitAll()
+                        .requestMatchers("/api/orders/orderbook/**", "/api/trades/*").permitAll()
                         .requestMatchers("/h2-console/**").permitAll()
                         .requestMatchers(SWAGGER_PATHS).permitAll()
                         .anyRequest().authenticated()
@@ -45,8 +45,6 @@ public class SecurityConfig {
         BearerTokenResolver headerResolver = new DefaultBearerTokenResolver();
 
         return request -> {
-            String uri = request.getRequestURI();
-
             String token = headerResolver.resolve(request);
             if (token != null) {
                 return token;
