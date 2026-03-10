@@ -15,7 +15,7 @@ server:
     enabled: false
   extraVars:
     - name: GOMEMLIMIT
-      value: 1350MiB
+      value: 1550MiB
   extraArgs:
     storage.tsdb.wal-compression: ""
     storage.tsdb.no-lockfile: ""
@@ -38,5 +38,7 @@ extraScrapeConfigs: |
     metrics_path: '/actuator/prometheus'
     static_configs:
       - targets: 
-        - 'order-service:8081'
-        - 'trading-engine:8082'
+        - 'api-gateway:8081'
+        - 'auth-service:8082'
+        - 'order-service:8083'
+        - 'trading-engine:8084'
