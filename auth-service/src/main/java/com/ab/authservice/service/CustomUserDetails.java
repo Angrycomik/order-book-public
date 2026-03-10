@@ -8,7 +8,7 @@ import java.util.Collection;
 import java.util.List;
 
 public class CustomUserDetails implements UserDetails {
-    private final OrderBookUser orderBookUser;
+    private transient final OrderBookUser orderBookUser;
 
     public CustomUserDetails(OrderBookUser orderBookUser) {
     this.orderBookUser = orderBookUser;

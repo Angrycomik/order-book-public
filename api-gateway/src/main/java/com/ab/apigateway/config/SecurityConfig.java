@@ -24,7 +24,7 @@ public class SecurityConfig {
                 .authorizeExchange(auth -> auth
                         .pathMatchers("/api/auth/login", "/api/auth/register", "/api/auth/logout", "/actuator/**", "/.well-known/jwks.json").permitAll()
                         .pathMatchers("/h2-console/**").permitAll()
-                        .pathMatchers(SharedConstants.SWAGGER_PATHS).permitAll()
+                        .pathMatchers(SharedConstants.SWAGGER_PATHS.toArray(new String[0])).permitAll()
                         .anyExchange().authenticated()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2

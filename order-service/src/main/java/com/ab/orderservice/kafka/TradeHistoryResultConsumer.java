@@ -22,11 +22,11 @@ public class TradeHistoryResultConsumer {
     }
 
     @KafkaListener(topics = "${spring.kafka.topic.trade-history}", groupId = "trade-history-group")
-    public void consume(TradeRecord record) {
-        log.info("Trade History Record received => {}", record);
+    public void consume(TradeRecord trade) {
+        log.info("Trade History Record received => {}", trade);
 
-        tradeHistoryService.processAndSaveTrade(record);
+        tradeHistoryService.processAndSaveTrade(trade);
 
-        messagingTemplate.convertAndSend("/topic/trades/" + record.instrument(), record);
+        messagingTemplate.convertAndSend("/topic/trades/" + trade.instrument(), trade);
     }
 }

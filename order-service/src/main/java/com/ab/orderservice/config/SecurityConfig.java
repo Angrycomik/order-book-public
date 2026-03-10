@@ -1,5 +1,6 @@
 package com.ab.orderservice.config;
 
+import com.ab.shared.model.constant.SharedConstants;
 import jakarta.servlet.http.Cookie;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -18,13 +19,6 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) {
-        final String[] SWAGGER_PATHS = {
-                "/swagger-ui.html",
-                "/v3/api-docs/**",
-                "/swagger-ui/**",
-                "/webjars/swagger-ui/**"
-        };
-
         return http
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .bearerTokenResolver(bearerTokenResolver())
@@ -35,7 +29,7 @@ public class SecurityConfig {
                         .requestMatchers("/actuator/**").permitAll()
                         .requestMatchers("/api/orders/orderbook/**", "/api/trades/*", "/ws-orderbook/**").permitAll()
                         .requestMatchers("/h2-console/**").permitAll()
-                        .requestMatchers(SWAGGER_PATHS).permitAll()
+                        .requestMatchers(SharedConstants.SWAGGER_PATHS.toArray(new String[0])).permitAll()
                         .anyRequest().authenticated()
                 )
                 .headers(headers -> headers

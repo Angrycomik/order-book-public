@@ -63,7 +63,7 @@ public class OrderService implements IOrderManagementService {
                 PageRequest.of(page, PAGE_SIZE)
         );
 
-       return orders.map(o -> mapToDto(o));
+       return orders.map(this::mapToDto);
     }
 
     private ActiveOrderDto mapToDto(Order order) {
@@ -115,8 +115,9 @@ public class OrderService implements IOrderManagementService {
         OrderBookView orderBookView = broadcastService.getCache(instrument);
 
         if (orderBookView == null) {
-            log.info("No data in cache for {}", instrument);        }
-
+            String sanitizedInstrument = instrument.replaceAll("[\n\r\t]", "_");
+            log.info("No data in cache for {}", sanitizedInstrument);
+        }
         return orderBookView;
     }
 

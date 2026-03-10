@@ -44,7 +44,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/login", "/api/auth/register", "/api/auth/logout", "/actuator/**", "/.well-known/jwks.json").permitAll()
                         .requestMatchers("/h2-console/**").permitAll()
-                        .requestMatchers(SharedConstants.SWAGGER_PATHS).permitAll()
+                        .requestMatchers(SharedConstants.SWAGGER_PATHS.toArray(new String[0])).permitAll()
                         .anyRequest().authenticated()
                 )
                 .csrf(AbstractHttpConfigurer::disable)
