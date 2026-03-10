@@ -14,6 +14,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+/**
+ * Service is responsible for cache recovery on startup
+ */
 @Service
 public class OrderRecoveryService {
 
@@ -27,6 +30,9 @@ public class OrderRecoveryService {
         this.orderPlacementProducer = orderPlacementProducer;
     }
 
+    /**
+     * Recovers cache for all existing instruments in the database
+     */
     @EventListener(ApplicationReadyEvent.class)
     public void recoverActiveOrders() {
         log.info("Recovering active orders from database...");

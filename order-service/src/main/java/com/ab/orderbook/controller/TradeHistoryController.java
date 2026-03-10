@@ -3,6 +3,11 @@ package com.ab.orderbook.controller;
 import com.ab.orderbook.model.Trade;
 import com.ab.orderbook.model.dto.response.TradeHistoryDto;
 import com.ab.orderbook.service.TradeHistoryService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.data.domain.Page;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
+@Tag(name = "Order", description = "Endpoints for managing trade history")
 @RequestMapping("/api/trades")
 public class TradeHistoryController {
     private final TradeHistoryService tradeHistoryService;
@@ -21,13 +27,24 @@ public class TradeHistoryController {
         this.tradeHistoryService = tradeHistoryService;
     }
 
+    @Operation(summary = "Get latest trade history for instrument", description = "Retrieves latest trades for a specific instrument across all users")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Last trades retrieved successfully"),
+    })
     @GetMapping("/{instrument}")
     public List<Trade> getTradeHistory(@PathVariable String instrument) {
         return tradeHistoryService.getRecentTrades(instrument);
     }
 
+    @Operation(summary = "Get latest trade history for a user", description = "Retrieves latest trades for a specific instrument for a specific user")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Last trades retrieved successfully"),
+    })
     @GetMapping("/history/{page}")
-    public Page<TradeHistoryDto> getUserTradeHistory(Authentication authentication, @PathVariable int page) {
-        return tradeHistoryService.getUserTradeHistory(authentication.getName(), page);
+    public Page<TradeHistoryDto> getUserTradeHistory(
+            @Parameter(description = "Financial instrument identifier (e.g. AAA)", required = true)
+            @PathVariable int page,
+            Authentication authentication) {
+        return tradeHistoryService.getUserTradeHistory(page, authentication.getName());
     }
 }

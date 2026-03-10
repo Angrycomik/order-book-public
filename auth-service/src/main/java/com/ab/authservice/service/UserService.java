@@ -2,7 +2,6 @@ package com.ab.authservice.service;
 
 import com.ab.authservice.model.OrderBookUser;
 import com.ab.authservice.repository.OrderBookUserRepository;
-import com.ab.authservice.service.CustomUserDetails;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;

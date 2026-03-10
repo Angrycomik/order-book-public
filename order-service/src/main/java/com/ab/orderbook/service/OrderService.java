@@ -22,6 +22,11 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.access.AccessDeniedException;
 import java.util.Set;
 
+/**
+ * Service implementation for managing orders.
+ * Handles order creation, cancellation, and retrieval of active orders.
+ * Interacts with the database, Kafka for order placement events, and WebSocket service for broadcasting.
+ */
 @Service
 public class OrderService implements IOrderManagementService {
 
@@ -41,6 +46,14 @@ public class OrderService implements IOrderManagementService {
         this.broadcastService = broadcastService;
     }
 
+    /**
+     * Retrieves a paginated list of active orders for a specific user.
+     *
+     * @param page     The  page index
+     * @param username The username of the user requesting their active orders
+     * @return A page of ActiveOrderDto containing the user's active orders
+     */
+    @Transactional(readOnly = true)
     public Page<ActiveOrderDto> getUserActiveOrders(int page, String username) {
         Long userId = userService.findByUsername(username).getId();
 
@@ -107,6 +120,8 @@ public class OrderService implements IOrderManagementService {
         return orderBookView;
     }
 
+    @Transactional
+    @Override
     public void cancelOrder(Long id, String username) {
         OrderBookUser user = userService.findByUsername(username);
         Order order = orderRepository.findById(id).orElseThrow(OrderNotFoundException::new);

@@ -15,6 +15,10 @@ import org.springframework.stereotype.Service;
 
 import java.util.*;
 
+/**
+ * Service implementation for Smart Order Routing (SORT) trading engine.
+ * Routes orders to either the internal order book or connected external exchanges with the best available price.
+ */
 @Service
 public class SORTService implements ITradeMatchingEngine {
     private static final Logger log = LoggerFactory.getLogger(SORTService.class);
@@ -68,6 +72,13 @@ public class SORTService implements ITradeMatchingEngine {
         return  order;
     }
 
+    /**
+     * Finds the best price in the list of exchanges
+     *
+     * @param instrument Symbol (e.g. "AAA")
+     * @param side The side of the book to check the price against
+     * @return Best Price Result record with price and exchange reference
+     */
     private BestPriceResult findBestExternalPrice(String instrument, OrderType side) {
         Exchange bestExchange = null;
         double bestExternalPrice = side == OrderType.BUY ? NO_ASK_PRICE : NO_BID_PRICE;
@@ -148,6 +159,14 @@ public class SORTService implements ITradeMatchingEngine {
         return orderBookView;
     }
 
+    /**
+     * Aggregates individual orders from an order book into groups by price
+     *
+     * @param orderBook The order book containing individual active orders
+     * @param side      The side of the book to aggregate
+     * @param desc      Sort by price descending (true) or ascending (false)
+     * @return A list of order rows representing price groups and aggregated quantities
+     */
     public List<OrderRowDto> aggregateOrders(OrderBook orderBook, OrderType side, boolean desc) {
         Map<Double, Integer> ordersByPrice = new HashMap<>();
 

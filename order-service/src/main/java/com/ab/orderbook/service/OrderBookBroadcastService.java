@@ -9,9 +9,14 @@ import org.springframework.stereotype.Service;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * Service responsible for broadcasting order book updates to connected clients
+ * via WebSocket and maintaining a local cache of the latest order book state.
+ */
 @Service
 public class OrderBookBroadcastService {
     private static final Logger log = LoggerFactory.getLogger(OrderBookBroadcastService.class);
+
     private final Map<String, OrderBookView> cache = new ConcurrentHashMap<>();
 
     private final SimpMessagingTemplate messagingTemplate;
@@ -20,6 +25,11 @@ public class OrderBookBroadcastService {
         this.messagingTemplate = messagingTemplate;
     }
 
+    /**
+     * Broadcasts the given order book view to subscribers of the specific instrument
+     *
+     * @param orderBookView the current view of the order book to broadcast
+     */
     public void broadcast(OrderBookView orderBookView) {
         if (orderBookView == null || orderBookView.getInstrument() == null) {
             log.info("No view found");
@@ -33,6 +43,11 @@ public class OrderBookBroadcastService {
         messagingTemplate.convertAndSend(destination, orderBookView);
     }
 
+    /**
+     * Updates the local cache with the given order book view without broadcasting
+     *
+     * @param orderBookView the order book view to cache
+     */
     public void updateCache(OrderBookView orderBookView) {
         if (orderBookView == null || orderBookView.getInstrument() == null) {
             return;
@@ -40,6 +55,12 @@ public class OrderBookBroadcastService {
         cache.put(orderBookView.getInstrument(), orderBookView);
     }
 
+    /**
+     * Retrieves the cache for a specific instrument
+     *
+     * @param instrument instrument identifier (e.g. "AAA")
+     * @return the cached OrderBookView
+     */
     public OrderBookView getCache(String instrument) {
         return cache.get(instrument);
     }

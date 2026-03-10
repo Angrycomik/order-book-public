@@ -35,7 +35,7 @@ public interface ITradeHistoryManagementService {
      * @param username The authenticated user's username
      * @return Page object of completed trades
      */
-    Page<TradeHistoryDto> getUserTradeHistory(String username, int page);
+    Page<TradeHistoryDto> getUserTradeHistory(int page, String username);
 
 
 }

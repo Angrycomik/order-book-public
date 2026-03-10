@@ -60,7 +60,7 @@ public class TradeHistoryService implements ITradeHistoryManagementService {
     }
 
     @Override
-    public Page<TradeHistoryDto> getUserTradeHistory(String username, int page) {
+    public Page<TradeHistoryDto> getUserTradeHistory(int page, String username) {
         log.info("Getting trade history for user {}", username);
 
         OrderBookUser user = userService.findByUsername(username);
