@@ -1,6 +1,6 @@
 package com.ab.tradingengine.kafka;
 
-import com.ab.shared.model.dto.OrderEvent;
+import com.ab.shared.model.dto.event.OrderEvent;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.slf4j.Logger;

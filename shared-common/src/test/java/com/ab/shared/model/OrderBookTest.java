@@ -1,5 +1,7 @@
 package com.ab.shared.model;
 
+import com.ab.shared.model.domain.OrderBook;
+import com.ab.shared.model.domain.OrderRecord;
 import com.ab.shared.model.enums.OrderType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

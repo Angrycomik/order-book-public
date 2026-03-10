@@ -1,6 +1,7 @@
 package com.ab.authservice.config;
 
 import com.ab.authservice.service.UserService;
+import com.ab.shared.model.constant.SharedConstants;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
@@ -34,13 +35,6 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) {
-        final String[] SWAGGER_PATHS = {
-                "/swagger-ui.html",
-                "/v3/api-docs/**",
-                "/swagger-ui/**",
-                "/webjars/swagger-ui/**"
-        };
-
         return http
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .bearerTokenResolver(bearerTokenResolver())
@@ -50,7 +44,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/login", "/api/auth/register", "/api/auth/logout", "/actuator/**", "/.well-known/jwks.json").permitAll()
                         .requestMatchers("/h2-console/**").permitAll()
-                        .requestMatchers(SWAGGER_PATHS).permitAll()
+                        .requestMatchers(SharedConstants.SWAGGER_PATHS).permitAll()
                         .anyRequest().authenticated()
                 )
                 .csrf(AbstractHttpConfigurer::disable)

@@ -1,6 +1,6 @@
 package com.ab.tradingengine.kafka;
 
-import com.ab.shared.model.dto.OrderBookView;
+import com.ab.shared.model.dto.response.OrderBookView;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

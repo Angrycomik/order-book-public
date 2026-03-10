@@ -1,6 +1,6 @@
 package com.ab.tradingengine.model;
 
-import com.ab.shared.model.OrderBook;
+import com.ab.shared.model.domain.OrderBook;
 import lombok.*;
 
 import java.util.Map;

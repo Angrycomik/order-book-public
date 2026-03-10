@@ -1,10 +1,11 @@
 package com.ab.tradingengine.service;
 
-import com.ab.shared.model.OrderBook;
-import com.ab.shared.model.OrderRecord;
-import com.ab.shared.model.TradeExecutionResult;
-import com.ab.shared.model.dto.OrderBookView;
-import com.ab.shared.model.dto.OrderRowDto;
+import com.ab.shared.model.domain.OrderBook;
+import com.ab.shared.model.domain.OrderRecord;
+import com.ab.shared.model.domain.TradeResult;
+import com.ab.shared.model.constant.SharedConstants;
+import com.ab.shared.model.dto.response.OrderBookView;
+import com.ab.shared.model.dto.response.PriceLevel;
 import com.ab.shared.model.enums.OrderType;
 import com.ab.tradingengine.kafka.TradeHistoryResultProducer;
 import com.ab.tradingengine.model.Exchange;
@@ -24,9 +25,6 @@ public class SORTService implements ITradeMatchingEngine {
     private static final Logger log = LoggerFactory.getLogger(SORTService.class);
 
     private final TradeHistoryResultProducer tradeHistoryResultProducer;
-
-    private static final double NO_BID_PRICE = 0;
-    private static final double NO_ASK_PRICE = Double.MAX_VALUE;
 
     private final Map<String, OrderBook> internalOrderBooks;
     private final List<Exchange> exchanges;
@@ -50,7 +48,7 @@ public class SORTService implements ITradeMatchingEngine {
         BestPriceResult bestExternalPrice = findBestExternalPrice(instrument, order.orderType());
 
         log.info("Best price for instrument {} internal: {} external: {}", instrument, bestInternalPrice, bestExternalPrice);
-        TradeExecutionResult result = new TradeExecutionResult(order, List.of());
+        TradeResult result = new TradeResult(order, List.of());
 
         if (shouldUseInternal(order.orderType(), bestInternalPrice, bestExternalPrice.price())) {
             log.info("Using internal exchange");
@@ -81,7 +79,7 @@ public class SORTService implements ITradeMatchingEngine {
      */
     private BestPriceResult findBestExternalPrice(String instrument, OrderType side) {
         Exchange bestExchange = null;
-        double bestExternalPrice = side == OrderType.BUY ? NO_ASK_PRICE : NO_BID_PRICE;
+        double bestExternalPrice = side == OrderType.BUY ? SharedConstants.NO_ASK_PRICE : SharedConstants.NO_BID_PRICE;
 
         for (Exchange exchange : exchanges) {
             OrderBook book = exchange.getOrderBook(instrument);
@@ -104,12 +102,12 @@ public class SORTService implements ITradeMatchingEngine {
 
     private boolean shouldUseInternal(OrderType side, double internalPrice, double externalPrice) {
         if (side == OrderType.BUY) {
-            if (internalPrice == NO_ASK_PRICE) {
+            if (internalPrice == SharedConstants.NO_ASK_PRICE) {
                 return false;
             }
             return internalPrice <= externalPrice;
         } else {
-            if (internalPrice == NO_BID_PRICE) {
+            if (internalPrice == SharedConstants.NO_BID_PRICE) {
                 return false;
             }
             return internalPrice >= externalPrice;
@@ -150,8 +148,8 @@ public class SORTService implements ITradeMatchingEngine {
             return orderBookView;
         }
 
-        List<OrderRowDto> bids = aggregateOrders(orderBook, OrderType.BUY, true);
-        List<OrderRowDto> asks = aggregateOrders(orderBook, OrderType.SELL, false);
+        List<PriceLevel> bids = aggregateOrders(orderBook, OrderType.BUY, true);
+        List<PriceLevel> asks = aggregateOrders(orderBook, OrderType.SELL, false);
 
         orderBookView.setBids(bids);
         orderBookView.setAsks(asks);
@@ -167,7 +165,7 @@ public class SORTService implements ITradeMatchingEngine {
      * @param desc      Sort by price descending (true) or ascending (false)
      * @return A list of order rows representing price groups and aggregated quantities
      */
-    public List<OrderRowDto> aggregateOrders(OrderBook orderBook, OrderType side, boolean desc) {
+    public List<PriceLevel> aggregateOrders(OrderBook orderBook, OrderType side, boolean desc) {
         Map<Double, Integer> ordersByPrice = new HashMap<>();
 
         for (OrderRecord order : orderBook.getOrders()) {
@@ -177,10 +175,10 @@ public class SORTService implements ITradeMatchingEngine {
         }
 
         return ordersByPrice.entrySet().stream()
-                .map(e -> new OrderRowDto(e.getKey(), e.getValue()))
+                .map(e -> new PriceLevel(e.getKey(), e.getValue()))
                 .sorted(desc
-                        ? Comparator.comparingDouble(OrderRowDto::price).reversed()
-                        : Comparator.comparingDouble(OrderRowDto::price))
+                        ? Comparator.comparingDouble(PriceLevel::price).reversed()
+                        : Comparator.comparingDouble(PriceLevel::price))
                 .toList();
     }
 }

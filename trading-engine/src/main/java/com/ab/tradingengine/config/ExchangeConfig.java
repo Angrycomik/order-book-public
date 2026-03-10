@@ -1,7 +1,7 @@
 package com.ab.tradingengine.config;
 
-import com.ab.shared.model.OrderBook;
-import com.ab.shared.model.OrderRecord;
+import com.ab.shared.model.domain.OrderBook;
+import com.ab.shared.model.domain.OrderRecord;
 import com.ab.shared.model.enums.OrderType;
 import com.ab.tradingengine.model.Exchange;
 import org.springframework.context.annotation.Bean;

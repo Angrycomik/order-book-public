@@ -18,8 +18,8 @@ public class JwtAuthFilter implements GlobalFilter, Ordered {
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         return ReactiveSecurityContextHolder.getContext()
                 .map(SecurityContext::getAuthentication)
-                .filter(authentication -> authentication instanceof JwtAuthenticationToken)
-                .map(authentication -> (JwtAuthenticationToken) authentication)
+                .filter(JwtAuthenticationToken.class::isInstance)
+                .map(JwtAuthenticationToken.class::cast)
                 .map(jwtToken -> {
                     Jwt jwt = jwtToken.getToken();
                     String userId = jwt.getSubject();

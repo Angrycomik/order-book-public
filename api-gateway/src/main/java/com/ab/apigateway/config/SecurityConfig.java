@@ -1,5 +1,6 @@
 package com.ab.apigateway.config;
 
+import com.ab.shared.model.constant.SharedConstants;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpCookie;
@@ -17,22 +18,13 @@ public class SecurityConfig {
 
     @Bean
     public SecurityWebFilterChain securityFilterChain(ServerHttpSecurity http) {
-        final String[] SWAGGER_PATHS = {
-                "/swagger-ui.html",
-                "/v3/api-docs/**",
-                "/swagger-ui/**",
-                "/webjars/swagger-ui/**",
-                "/api/*/swagger-ui/**",
-                "/api/*/v3/api-docs/**"
-        };
-
         return http
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .cors(Customizer.withDefaults())
                 .authorizeExchange(auth -> auth
                         .pathMatchers("/api/auth/login", "/api/auth/register", "/api/auth/logout", "/actuator/**", "/.well-known/jwks.json").permitAll()
                         .pathMatchers("/h2-console/**").permitAll()
-                        .pathMatchers(SWAGGER_PATHS).permitAll()
+                        .pathMatchers(SharedConstants.SWAGGER_PATHS).permitAll()
                         .anyExchange().authenticated()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2

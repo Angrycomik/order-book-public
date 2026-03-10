@@ -1,7 +1,7 @@
 package com.ab.tradingengine.service.interfaces;
 
-import com.ab.shared.model.OrderRecord;
-import com.ab.shared.model.dto.OrderBookView;
+import com.ab.shared.model.domain.OrderRecord;
+import com.ab.shared.model.dto.response.OrderBookView;
 
 /**
  * Interface for trade matching engine operations

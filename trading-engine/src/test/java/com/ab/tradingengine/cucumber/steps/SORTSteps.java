@@ -1,9 +1,9 @@
 package com.ab.tradingengine.cucumber.steps;
 
-import com.ab.shared.model.OrderBook;
-import com.ab.shared.model.OrderRecord;
-import com.ab.shared.model.dto.OrderBookView;
-import com.ab.shared.model.dto.OrderRowDto;
+import com.ab.shared.model.domain.OrderBook;
+import com.ab.shared.model.domain.OrderRecord;
+import com.ab.shared.model.dto.response.OrderBookView;
+import com.ab.shared.model.dto.response.PriceLevel;
 import com.ab.shared.model.enums.OrderType;
 import com.ab.tradingengine.model.Exchange;
 import com.ab.tradingengine.service.SORTService;
@@ -76,7 +76,7 @@ public class SORTSteps {
             int expectedQty = Integer.parseInt(expectedRow.get("quantity"));
             String side = expectedRow.get("side");
 
-            List<OrderRowDto> actualRows = side.equalsIgnoreCase("BUY") ? view.getBids() : view.getAsks();
+            List<PriceLevel> actualRows = side.equalsIgnoreCase("BUY") ? view.getBids() : view.getAsks();
 
             boolean found = actualRows.stream()
                     .anyMatch(r -> r.price() == expectedPrice &&  r.quantity() == expectedQty);
@@ -99,7 +99,7 @@ public class SORTSteps {
     @Then("internal {string} order at {double} should exist in the order book")
     public void verifyInternalOrderExists(String side, double price) {
         OrderBookView view = sortService.buildOrderBookView("AAA");
-        List<OrderRowDto> list = side.equals("SELL") ? view.getAsks() : view.getBids();
+        List<PriceLevel> list = side.equals("SELL") ? view.getAsks() : view.getBids();
 
         assertTrue(list.stream().anyMatch(o -> o.price() == price));
     }
