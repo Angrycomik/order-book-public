@@ -56,9 +56,13 @@ pipeline {
 
                     sh "docker build -t angrycomik/order-service:latest ./order-service"
                     sh "docker build -t angrycomik/trading-engine:latest ./trading-engine"
+                    sh 'docker build -t angrycomik/api-gateway:latest ./api-gateway'
+                    sh 'docker build -t angrycomik/auth-service:latest ./auth-service'
 
                     sh "docker push angrycomik/order-service:latest"
                     sh "docker push angrycomik/trading-engine:latest"
+                    sh 'docker push angrycomik/api-gateway:latest'
+                    sh 'docker push angrycomik/auth-service:latest'
                 }
             }
         }
@@ -69,6 +73,8 @@ pipeline {
                     sh 'kubectl apply -f kafka-k8s.yaml'
                     sh 'kubectl apply -f apps-k8s.yaml'
 
+                    sh 'kubectl rollout restart deployment/api-gateway'
+                    sh 'kubectl rollout restart deployment/auth-service'
                     sh 'kubectl rollout restart deployment/order-service'
                     sh 'kubectl rollout restart deployment/trading-engine'
                 }
