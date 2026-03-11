@@ -53,6 +53,7 @@ public class OrderPlacementConsumer {
 
     private void handleTradeExecution(OrderEvent orderEvent, OrderRecord initialOrder) {
         OrderRecord processedOrder = sortService.executeTrade(initialOrder);
+        orderEvent.setOrder(processedOrder);
 
         if (processedOrder.quantity() == 0) {
             orderEvent.setOrderStatus(OrderStatus.FILLED);

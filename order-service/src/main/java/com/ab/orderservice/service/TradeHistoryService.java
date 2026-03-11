@@ -7,6 +7,7 @@ import com.ab.orderservice.repository.OrderRepository;
 import com.ab.orderservice.repository.TradeRepository;
 import com.ab.orderservice.service.interfaces.ITradeHistoryManagementService;
 import com.ab.shared.model.domain.TradeRecord;
+import com.ab.shared.model.enums.OrderStatus;
 import com.ab.shared.model.enums.OrderType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -49,7 +50,12 @@ public class TradeHistoryService implements ITradeHistoryManagementService {
                 .build();
 
         orderRepository.findById(tradeRecord.takerOrderId()).ifPresent(trade::setTakerOrder);
-        orderRepository.findById(tradeRecord.makerOrderId()).ifPresent(trade::setMakerOrder);
+        orderRepository.findById(tradeRecord.makerOrderId()).ifPresent(makerOrder -> {
+            int newQty = makerOrder.getQuantity() - tradeRecord.quantity();
+            makerOrder.setQuantity(Math.max(0, newQty));
+            makerOrder.setOrderStatus(newQty <= 0 ? OrderStatus.FILLED : OrderStatus.PARTIALLY_FILLED);
+            orderRepository.save(makerOrder);
+        });
 
         return tradeRepository.save(trade);
     }

@@ -153,4 +153,13 @@ public class OrderService implements IOrderManagementService {
             orderPlacementProducer.send(orderEvent);
         }
     }
+
+    @Transactional
+    public void updateOrder(OrderEvent event) {
+        orderRepository.findById(event.getOrder().orderId()).ifPresent(order -> {
+            order.setOrderStatus(event.getOrderStatus());
+            order.setQuantity(event.getOrder().quantity());
+            orderRepository.save(order);
+        });
+    }
 }

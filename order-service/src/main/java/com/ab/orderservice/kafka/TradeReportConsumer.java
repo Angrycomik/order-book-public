@@ -1,6 +1,6 @@
 package com.ab.orderservice.kafka;
 
-import com.ab.orderservice.repository.OrderRepository;
+import com.ab.orderservice.service.OrderService;
 import com.ab.shared.model.dto.event.OrderEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -10,28 +10,22 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class TradeReportConsumer {
-    private final OrderRepository orderRepository;
+    private final OrderService orderService;
     private final SimpMessagingTemplate messagingTemplate;
     private static final Logger log = LoggerFactory.getLogger(TradeReportConsumer.class);
 
 
-    public TradeReportConsumer(OrderRepository orderRepository, SimpMessagingTemplate messagingTemplate) {
-        this.orderRepository = orderRepository;
+    public TradeReportConsumer(OrderService orderService, SimpMessagingTemplate messagingTemplate) {
+        this.orderService = orderService;
         this.messagingTemplate = messagingTemplate;
     }
 
     @KafkaListener(topics = "${spring.kafka.topic.results}", groupId = "order-service-group")
-    public void consumeResult(OrderEvent event) {
+    public void consume(OrderEvent event) {
         log.info("Received result for order: {}", event.getOrder());
 
-        orderRepository.findById(event.getOrder().orderId()).ifPresent(order -> {
-            order.setOrderStatus(event.getOrderStatus());
+        orderService.updateOrder(event);
 
-            orderRepository.save(order);
-
-            log.info("Order {} status updated to {}", order.getId(), order.getOrderStatus());
-
-            messagingTemplate.convertAndSend("/topic/orders/" + order.getUser().getId(), event);
-        });
+        messagingTemplate.convertAndSend("/topic/orders/" + event.getOrder().userId(), event);
     }
 }
